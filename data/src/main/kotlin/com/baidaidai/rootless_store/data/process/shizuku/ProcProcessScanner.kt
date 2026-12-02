@@ -17,29 +17,20 @@ class ProcProcessScanner @Keep constructor(
 ) : IProcProcessScanner.Stub() {
 
     // States
+    // 原始(进程,pid)键值对
     @Volatile
     private var procCmdlineByPid: Map<Int, String> = emptyMap()
+
+    // PackageName通常不会变动，为了最佳能效，不建议进行更新，而是通过cache缓存
     private var installedPackageNameCache: Set<String>? = null
 
-    // Values
-    private val packageManager = context.packageManager
-    private val coroutineScope = CoroutineScope(
-        context = SupervisorJob() + Dispatchers.IO
-    )
-
-
-    override fun scan(callback: IProcProcessScannerCallback) {
-
-        coroutineScope.launch {
-
-            // 先更新 /proc 缓存，再解析进程类型。
-            updateProcCmdlineCache()
-            callback.onResult(resolveProcessList())
-
-        }
-
-    }
-
+    /**
+     * 将 procCmdline给转成标准的List格式
+     *
+     * 并返回符合ProcCmdLineDto的数据
+     *
+     * 会进行初步判断Linux Process
+     */
     internal val processList: List<ProcCmdlineDto>
         get() = procCmdlineByPid
             .toSortedMap()
@@ -67,6 +58,33 @@ class ProcProcessScanner @Keep constructor(
 
             }
 
+    // Values
+    private val packageManager = context.packageManager
+    private val coroutineScope = CoroutineScope(
+        context = SupervisorJob() + Dispatchers.IO
+    )
+
+
+    override fun scan(
+        callback: IProcProcessScannerCallback
+    ) {
+
+        coroutineScope.launch {
+
+            // 先更新 /proc 缓存，再解析进程类型。
+            updateProcCmdlineCache()
+            callback.onResult(
+                resolveProcessList()
+            )
+
+        }
+
+    }
+
+    /**
+     * 读 /proc/[0-9]+/cmdline
+     * 遍历映射，并缓存 procCmdlineByPid = (pid,processName)
+     */
     internal fun updateProcCmdlineCache() {
 
         // 每轮扫描构建完整快照，避免已退出进程继续留在上轮缓存中。
@@ -100,8 +118,18 @@ class ProcProcessScanner @Keep constructor(
 
             }
 
-    internal fun resolveProcessList(): List<ProcCmdlineDto> {
+    /**
+     * 第二步原始数据清洗
+     *
+     * 可预热packageNameSet，并进行Android Package的摘选
+     *
+     * @return 二次处理过的，区分过AndroidPackage和Unknow的List<ProcCmdlineDto>
+     */
+    internal fun resolveProcessList(
+    ): List<ProcCmdlineDto> {
 
+        // 副作用代码，需特别关心
+        // 用于预热或拾取已安装的软件packageName
         val installedPackageNameSet = installedPackageNameCache
             ?: listInstalledPackageNames()
                 .toHashSet()
