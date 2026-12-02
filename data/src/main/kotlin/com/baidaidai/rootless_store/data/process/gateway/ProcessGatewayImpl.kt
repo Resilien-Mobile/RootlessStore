@@ -45,11 +45,13 @@ class ProcessGatewayImpl @Inject constructor(
     ): Flow<Result<List<ProcessInfo>, ProcessError>> =
         flow {
 
+            // 防止DeadObject 警告，重连保命
+            initializeProcProcessScanner()
+
             runCatching {
 
                 while (
-                    procProcessScanner == null &&
-                    shizukuPermissionGatewayImpl.canUseShizuku()
+                    procProcessScanner == null && shizukuPermissionGatewayImpl.canUseShizuku()
                 ) {
                     initializeProcProcessScanner()
 
@@ -88,10 +90,9 @@ class ProcessGatewayImpl @Inject constructor(
 
                         Ok(processInfoList)
 
-                    }.onSuccess { processInfoListResult ->
+                    }.onSuccess { processInfoList ->
 
-                        emit(processInfoListResult)
-                        return@flow
+                        emit(processInfoList)
 
                     }.onFailure { throwable ->
 
@@ -202,10 +203,12 @@ class ProcessGatewayImpl @Inject constructor(
             procProcessScanner.scan(
                 object : IProcProcessScannerCallback.Stub() {
 
-                    override fun onResult(processList: MutableList<ProcCmdlineDto>?) {
-
-                        continuation.resume(processList.orEmpty())
-
+                    override fun onResult(
+                        processList: MutableList<ProcCmdlineDto>?
+                    ) {
+                        continuation.resume(
+                            value = processList.orEmpty()
+                        )
                     }
 
                 }
