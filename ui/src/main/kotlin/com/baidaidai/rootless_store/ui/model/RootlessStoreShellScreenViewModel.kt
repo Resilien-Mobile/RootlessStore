@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.baidaidai.rootless_store.application.assistant.FindAssistantModelFileUseCase
+import com.baidaidai.rootless_store.application.assistant.GetAssistantSetupCompletedUseCase
 import com.baidaidai.rootless_store.application.assistant.InitializeAssistantEngineUseCase
 import com.baidaidai.rootless_store.application.assistant.ObserveAssistantEngineStatusUseCase
 import com.baidaidai.rootless_store.application.assistant.ResolveMaskedResponseUseCase
@@ -54,7 +55,8 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
     private val resolveMaskedResponseUseCase: ResolveMaskedResponseUseCase,
     private val initializeAssistantEngineUseCase: InitializeAssistantEngineUseCase,
     private val observeAssistantEngineStatusUseCase: ObserveAssistantEngineStatusUseCase,
-    private val findAssistantModelFileUseCase: FindAssistantModelFileUseCase
+    private val findAssistantModelFileUseCase: FindAssistantModelFileUseCase,
+    private val getAssistantSetupCompletedUseCase: GetAssistantSetupCompletedUseCase
 ) : ViewModel(){
 
     private var _shellOutputs = MutableStateFlow(emptyList<ShellResult>())
@@ -87,6 +89,12 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
     val resolvedMaskedCommand = _resolvedMaskedCommand.asSharedFlow()
     val shellError = _shellError.asSharedFlow()
     val shellScreenUiState = _shellScreenUiState.asStateFlow()
+
+    suspend fun getAssistantSetupCompleted(): Boolean {
+
+        return getAssistantSetupCompletedUseCase()
+
+    }
 
     fun executeCommand(shellCommand: ShellCommand){
         viewModelScope.launch {
