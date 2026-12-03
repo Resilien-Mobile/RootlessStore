@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -141,9 +142,11 @@ object ShizukuAdbScreenNecessaryComponents {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(60.dp)
+                            .heightIn(min = 60.dp)
                     ){
-                        Column{
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ){
                             Text(
                                 text = step,
                                 style = MaterialTheme.typography.labelMedium,
