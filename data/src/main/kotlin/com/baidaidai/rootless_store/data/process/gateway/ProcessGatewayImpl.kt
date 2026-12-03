@@ -30,6 +30,7 @@ import kotlin.coroutines.resume
 class ProcessGatewayImpl @Inject constructor(
     private val shizukuPermissionGatewayImpl: ShizukuPermissionGatewayImpl,
     private val shizukuUserServiceGatewayImpl: ShizukuUserServiceGatewayImpl,
+    private val procProcessScannerUserServiceGatewayImpl: ProcProcessScannerUserServiceGatewayImpl,
     private val shizukuApi: ShizukuApi
 ) : ProcessGateway {
 
@@ -243,7 +244,7 @@ class ProcessGatewayImpl @Inject constructor(
                 )
             }
 
-            procProcessScanner = shizukuUserServiceGatewayImpl
+            procProcessScanner = procProcessScannerUserServiceGatewayImpl
                 .findProcProcessScannerUserService()
 
             // 说明连上 UserService 了
@@ -254,7 +255,7 @@ class ProcessGatewayImpl @Inject constructor(
 
             // 说明 shizuku 在，并且是第一次连接
             if (!isProcProcessScannerBindingRequested) {
-                shizukuUserServiceGatewayImpl.startProcProcessScannerUserService()
+                procProcessScannerUserServiceGatewayImpl.startProcProcessScannerUserService()
                 isProcProcessScannerBindingRequested = true
             }
 
