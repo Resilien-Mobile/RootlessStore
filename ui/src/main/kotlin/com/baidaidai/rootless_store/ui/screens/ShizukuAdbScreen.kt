@@ -39,6 +39,7 @@ fun ShizukuAdbScreen(
 ){
     val isShizukuActive by shizukuAdbScreenViewModel.isShizukuActive.collectAsState()
     val isEndpointActive by shizukuAdbScreenViewModel.isEndpointActive.collectAsState()
+    val isProcProcessScannerActive by shizukuAdbScreenViewModel.isProcProcessScannerActive.collectAsState()
 
     val context = LocalContext.current
     val activity = context as? Activity
@@ -120,6 +121,15 @@ fun ShizukuAdbScreen(
                     onClick = {
                         shizukuAdbScreenViewModel.startShizukuUserService()
                     }
+                )
+            }
+            item {
+                ShizukuAdbScreenActionCard(
+                    step = "步骤 2 (optional)",
+                    title = "连接到 Shizuku Process UserService",
+                    description = "启动 App 的 Process 查询能力",
+                    isTargetActive = isProcProcessScannerActive,
+                    onClick = shizukuAdbScreenViewModel::startProcProcessScannerUserService
                 )
             }
         }
