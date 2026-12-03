@@ -17,6 +17,7 @@ import com.baidaidai.rootless_store.application.shell.SetShellDirectoryJumpEnabl
 import com.baidaidai.rootless_store.domain.assistant.error.AssistantError
 import com.baidaidai.rootless_store.domain.assistant.model.AssistantEngineStatus
 import com.baidaidai.rootless_store.domain.assistant.model.AssistantJudgeStatus
+import com.baidaidai.rootless_store.domain.assistant.model.AssistantResponse
 import com.baidaidai.rootless_store.domain.shell.model.ShellCommand
 import com.baidaidai.rootless_store.domain.shell.model.ShellResult
 import com.baidaidai.rootless_store.ui.R
@@ -124,6 +125,7 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
     }
 
     fun resolveMaskedCommand(prompt: String) {
+
         if (!_shellScreenUiState.value.isTextFieldEnabled) {
             return
         }
@@ -133,53 +135,66 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
                 uiState.copy(isTextFieldEnabled = false)
             }
 
-            try {
-                resolveMaskedResponseUseCase(prompt)
-                    .onOk { shellCommand ->
-                        val shellCode = shellCommand.shellCode
-                        when {
-                            shellCommand.status == AssistantJudgeStatus.illegal -> {
-                                _resolvedMaskedCommand.emit("")
-                                _shellError.emit(
-                                    AssistantError(
-                                        errorMessage = context.getString(
-                                            R.string.shell_screen_assistant_error_command_rejected_title
-                                        ),
-                                        errorCompanion = context.getString(
-                                            R.string.shell_screen_assistant_error_command_rejected_description
-                                        )
-                                    )
-                                )
-                            }
-                            shellCode == null -> {
-                                _resolvedMaskedCommand.emit("")
-                                _shellError.emit(
-                                    AssistantError(
-                                        errorMessage = context.getString(
-                                            R.string.shell_screen_assistant_error_no_command_title
-                                        ),
-                                        errorCompanion = context.getString(
-                                            R.string.shell_screen_assistant_error_no_command_description
-                                        )
-                                    )
-                                )
-                            }
-                            else -> {
-                                _resolvedMaskedCommand.emit(shellCode)
-                            }
-                        }
-                    }
-                    .onErr { llmError ->
-                        _resolvedMaskedCommand.emit("")
-                        Log.d("ShellScreenViewModel",llmError.errorMessage)
-                        _shellError.emit(llmError)
-                    }
-            } finally {
-                _shellScreenUiState.update { uiState ->
-                    uiState.copy(isTextFieldEnabled = true)
+            resolveMaskedResponseUseCase(prompt = prompt)
+                .onOk { assistantResponse ->
+                    onAssistantResponse(assistantResponse = assistantResponse)
                 }
+                .onErr { assistantError ->
+                    Log.d("ShellScreenViewModel", assistantError.errorMessage)
+                    onAssistantError(assistantError = assistantError)
+                }
+
+            _shellScreenUiState.update { uiState ->
+                uiState.copy(isTextFieldEnabled = true)
             }
         }
+    }
+
+    private suspend fun onAssistantResponse(
+        assistantResponse: AssistantResponse
+    ) {
+
+        val shellCode = assistantResponse.shellCode
+
+        when {
+            assistantResponse.status == AssistantJudgeStatus.illegal -> {
+                onAssistantError(
+                    assistantError = AssistantError(
+                        errorMessage = context.getString(
+                            R.string.shell_screen_assistant_error_command_rejected_title
+                        ),
+                        errorCompanion = context.getString(
+                            R.string.shell_screen_assistant_error_command_rejected_description
+                        )
+                    )
+                )
+            }
+            shellCode == null -> {
+                onAssistantError(
+                    assistantError = AssistantError(
+                        errorMessage = context.getString(
+                            R.string.shell_screen_assistant_error_no_command_title
+                        ),
+                        errorCompanion = context.getString(
+                            R.string.shell_screen_assistant_error_no_command_description
+                        )
+                    )
+                )
+            }
+            else -> {
+                _resolvedMaskedCommand.emit(value = shellCode)
+            }
+        }
+
+    }
+
+    private suspend fun onAssistantError(
+        assistantError: AssistantError
+    ) {
+
+        _resolvedMaskedCommand.emit(value = "")
+        _shellError.emit(value = assistantError)
+
     }
 
     fun resetShellOutput() {
