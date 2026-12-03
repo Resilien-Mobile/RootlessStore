@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -302,6 +303,7 @@ fun ShellScreen(
                 ) {
                     ListItem(
                         modifier = Modifier.clickable(
+                            enabled = !shellScreenUiState.isAssistantEngineReloading,
                             onClick = shellScreenViewModel::initializeAssistantEngine
                         ),
                         colors = getListItemColors(),
@@ -310,6 +312,24 @@ fun ShellScreen(
                         },
                         supportingContent = {
                             Text(stringResource(R.string.shell_screen_assistant_engine_reload_action_supporting))
+                        },
+                        trailingContent = {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                if (shellScreenUiState.isAssistantEngineReloading) {
+                                    CircularProgressIndicator(
+                                        strokeWidth = 2.dp,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                } else if (shellScreenUiState.isAssistantEngineReloadSuccessful) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.material_symbols_check),
+                                        contentDescription = null
+                                    )
+                                }
+                            }
                         }
                     )
 
@@ -319,6 +339,7 @@ fun ShellScreen(
 
                     ListItem(
                         modifier = Modifier.clickable(
+                            enabled = !shellScreenUiState.isAssistantModelFileChecking,
                             onClick = shellScreenViewModel::findAssistantModelFile
                         ),
                         colors = getListItemColors(),
@@ -327,6 +348,24 @@ fun ShellScreen(
                         },
                         supportingContent = {
                             Text(stringResource(R.string.shell_screen_assistant_model_status_action_supporting))
+                        },
+                        trailingContent = {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                if (shellScreenUiState.isAssistantModelFileChecking) {
+                                    CircularProgressIndicator(
+                                        strokeWidth = 2.dp,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                } else if (shellScreenUiState.isAssistantModelFileAvailable) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.material_symbols_check),
+                                        contentDescription = null
+                                    )
+                                }
+                            }
                         }
                     )
                 }

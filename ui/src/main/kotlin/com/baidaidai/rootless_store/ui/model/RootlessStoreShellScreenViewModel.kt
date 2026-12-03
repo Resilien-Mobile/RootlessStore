@@ -35,7 +35,11 @@ import javax.inject.Inject
 
 data class RootlessStoreShellScreenUiState(
     val isEngineBoardVisible: Boolean = false,
-    val isTextFieldEnabled: Boolean = true
+    val isTextFieldEnabled: Boolean = true,
+    val isAssistantEngineReloading: Boolean = false,
+    val isAssistantEngineReloadSuccessful: Boolean = false,
+    val isAssistantModelFileChecking: Boolean = false,
+    val isAssistantModelFileAvailable: Boolean = false
 )
 
 @HiltViewModel
@@ -181,21 +185,66 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
     }
 
     fun initializeAssistantEngine() {
+
+
+        if (_shellScreenUiState.value.isAssistantEngineReloading) {
+            return
+        }
+        _shellScreenUiState.update { uiState ->
+            uiState.copy(
+                isAssistantEngineReloading = true,
+                isAssistantEngineReloadSuccessful = false
+            )
+        }
+
         viewModelScope.launch {
+
             initializeAssistantEngineUseCase()
-                .onErr { assistantError ->
-                    _shellError.emit(assistantError)
+                .onOk {
+                    _shellScreenUiState.update { uiState ->
+                        uiState.copy(
+                            isAssistantEngineReloadSuccessful = true,
+                            isAssistantEngineReloading = false
+                        )
+                    }
                 }
+                .onErr { assistantError ->
+                    _shellScreenUiState.update { uiState ->
+                        uiState.copy(isAssistantEngineReloading = false)
+                    }
+
+                    _shellError.emit(value = assistantError)
+                }
+
         }
     }
 
     fun findAssistantModelFile() {
+
+        if (_shellScreenUiState.value.isAssistantModelFileChecking) {
+            return
+        }
+        _shellScreenUiState.update { uiState ->
+            uiState.copy(
+                isAssistantModelFileChecking = true,
+                isAssistantModelFileAvailable = false
+            )
+        }
+
         viewModelScope.launch {
+
             val assistantModelFile = findAssistantModelFileUseCase()
+
+            _shellScreenUiState.update { uiState ->
+                uiState.copy(
+                    isAssistantModelFileAvailable = assistantModelFile != null,
+                    isAssistantModelFileChecking = false
+                )
+            }
 
             if (assistantModelFile == null) {
                 _shellError.emit(
-                    AssistantError(
+                    value = AssistantError(
                         errorMessage = context.getString(
                             R.string.shell_screen_assistant_error_model_file_not_found_title
                         ),
@@ -204,6 +253,12 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
                         )
                     )
                 )
+
+                _shellScreenUiState.update { uiState ->
+                    uiState.copy(
+                        isAssistantModelFileChecking = false
+                    )
+                }
             }
         }
     }
