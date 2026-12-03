@@ -14,12 +14,17 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.getOrElse
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -34,13 +39,15 @@ class ProcessGatewayImpl @Inject constructor(
     private val shizukuApi: ShizukuApi
 ) : ProcessGateway {
 
+    @Volatile
     private var procProcessScanner: IProcProcessScanner? = null
-    private var isProcProcessScannerBindingRequested = false
+    private val procProcessScannerObserverScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var procProcessScannerObserverJob: Job? = null
 
     /**
      * 持续观察 Shizuku 进程扫描服务返回的进程快照。
      *
-     * 收集时先初始化并等待扫描服务，再循环扫描并发出进程列表；每次成功发出后延迟一秒。
+     * 收集时先获取已连接的扫描服务，再循环扫描并发出进程列表；每次成功发出后延迟一秒。
      * 准备或扫描返回错误时发出进程错误并结束本次收集。
      *
      * @return 包含进程列表或进程错误的 Flow。
@@ -131,38 +138,46 @@ class ProcessGatewayImpl @Inject constructor(
         }
 
     /**
-     * 等待 Shizuku 进程扫描服务连接。
+     * 获取用户已激活的 Shizuku 进程扫描服务，并启动连接状态监听。
      *
-     * 尝试初始化 scanner；尚在等待连接时每 100 毫秒重试一次。
-     * Shizuku 不可用或初始化失败时返回错误。
+     * Shizuku 或 scanner 不可用时返回错误，且不主动发起服务绑定。
      *
      * @return scanner 已连接时返回 Unit，准备失败时返回进程错误。
      * @since 2026-12-02
-     * @lastModified 2026-12-02
+     * @lastModified 2026-12-03
      */
     private suspend fun prepareProcProcessScanner(
 
     ): Result<Unit, ProcessError> =
         runCatching {
 
-            var isConnected = false
+            if (!shizukuPermissionGatewayImpl.canUseShizuku()) {
+                releaseProcProcessScanner()
+                return Err(
+                    error = ProcessError(
+                        errorMessage = "Shizuku Error",
+                        errorCompanion = "Start Shizuku and grant permission before viewing processes."
+                    )
+                )
+            }
 
-            while (!isConnected) {
-
-                isConnected = initializeProcProcessScanner()
-                    .getOrElse { processError ->
-                        return Err(
-                            error = processError
+            val scanner = procProcessScannerUserServiceGatewayImpl
+                .findProcProcessScannerUserService()
+                ?.takeIf { service ->
+                    service.asBinder().isBinderAlive
+                }
+                ?: run {
+                    releaseProcProcessScanner()
+                    return Err(
+                        error = ProcessError(
+                            errorMessage = "Process service unavailable",
+                            errorCompanion = "Activate the process service in the Shizuku screen before viewing processes."
                         )
-                    }
-
-                if (!isConnected) {
-                    delay(
-                        timeMillis = 100L
                     )
                 }
 
-            }
+            procProcessScanner = scanner
+            dispatchProcProcessScannerAvailabilityObserver()
 
             Ok(
                 value = Unit
@@ -219,74 +234,47 @@ class ProcessGatewayImpl @Inject constructor(
     }
 
     /**
-     * 检查 Shizuku 状态，并获取或请求绑定进程扫描服务。
+     * 启动进程扫描服务状态监听。
      *
-     * 已连接时保存当前 scanner；尚未连接时最多发起一次绑定请求。
+     * 服务状态变为不可用时，清除本类持有的 scanner 并结束监听。
+     * 状态检查的间隔由服务 Gateway 提供的 Flow 决定。
      *
-     * @return 已连接时返回 true，等待连接时返回 false，不可用或初始化失败时返回进程错误。
-     * @since 2026-12-02
-     * @lastModified 2026-12-02
+     * @since 2026-12-03
+     * @lastModified 2026-12-03
      */
-    private fun initializeProcProcessScanner(
+    @Synchronized
+    private fun dispatchProcProcessScannerAvailabilityObserver() {
 
-    ): Result<Boolean, ProcessError> =
-        runCatching {
+        procProcessScannerObserverJob?.cancel()
+        procProcessScannerObserverJob = procProcessScannerObserverScope.launch {
 
-            // 检测 Shizuku 是否在
-            // 如果不在，则两个都关掉，并且退出去
-            if (!shizukuPermissionGatewayImpl.canUseShizuku()) {
-                releaseProcProcessScanner()
-                return@runCatching Err(
-                    ProcessError(
-                        errorMessage = "Shizuku Error",
-                        errorCompanion = "Start Shizuku and grant permission before viewing processes."
-                    )
-                )
-            }
+            procProcessScannerUserServiceGatewayImpl
+                .observeProcProcessScannerUserServiceAvailability()
+                .first { isAvailable ->
 
-            procProcessScanner = procProcessScannerUserServiceGatewayImpl
-                .findProcProcessScannerUserService()
+                    !isAvailable
 
-            // 说明连上 UserService 了
-            // 也退出
-            if (procProcessScanner != null) {
-                return@runCatching Ok(true)
-            }
+                }
 
-            // 说明 shizuku 在，并且是第一次连接
-            if (!isProcProcessScannerBindingRequested) {
-                procProcessScannerUserServiceGatewayImpl.startProcProcessScannerUserService()
-                isProcProcessScannerBindingRequested = true
-            }
-
-            Ok(false)
-
-        }.getOrElse { throwable ->
             releaseProcProcessScanner()
 
-            Err(
-                ProcessError(
-                    errorMessage = "Shizuku Error",
-                    errorCause = throwable.stackTraceToString(),
-                    errorCompanion = "Shizuku failed while preparing the process scanner."
-                )
-            )
         }
 
+    }
+
     /**
-     * 清除当前 Gateway 中的进程扫描服务引用和绑定请求标记。
+     * 清除当前 Gateway 中的进程扫描服务引用。
      *
-     * 此方法只重置本地状态，不解绑或停止 Shizuku User Service。Œ
+     * 此方法只重置本地状态，不解绑或停止 Shizuku User Service。
      *
      * @since 2026-12-02
-     * @lastModified 2026-12-02
+     * @lastModified 2026-12-03
      */
     private fun releaseProcProcessScanner(
 
     ){
 
         procProcessScanner = null
-        isProcProcessScannerBindingRequested = false
 
     }
 
