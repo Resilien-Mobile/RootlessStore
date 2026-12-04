@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.baidaidai.rootless_store.application.assistant.FindAssistantModelFileUseCase
+import com.baidaidai.rootless_store.application.assistant.GetAssistantSetupCompletedUseCase
 import com.baidaidai.rootless_store.application.assistant.InitializeAssistantEngineUseCase
 import com.baidaidai.rootless_store.application.assistant.ObserveAssistantEngineStatusUseCase
 import com.baidaidai.rootless_store.application.assistant.ResolveMaskedResponseUseCase
@@ -16,6 +17,7 @@ import com.baidaidai.rootless_store.application.shell.SetShellDirectoryJumpEnabl
 import com.baidaidai.rootless_store.domain.assistant.error.AssistantError
 import com.baidaidai.rootless_store.domain.assistant.model.AssistantEngineStatus
 import com.baidaidai.rootless_store.domain.assistant.model.AssistantJudgeStatus
+import com.baidaidai.rootless_store.domain.assistant.model.AssistantResponse
 import com.baidaidai.rootless_store.domain.shell.model.ShellCommand
 import com.baidaidai.rootless_store.domain.shell.model.ShellResult
 import com.baidaidai.rootless_store.ui.R
@@ -35,7 +37,11 @@ import javax.inject.Inject
 
 data class RootlessStoreShellScreenUiState(
     val isEngineBoardVisible: Boolean = false,
-    val isTextFieldEnabled: Boolean = true
+    val isTextFieldEnabled: Boolean = true,
+    val isAssistantEngineReloading: Boolean = false,
+    val isAssistantEngineReloadSuccessful: Boolean = false,
+    val isAssistantModelFileChecking: Boolean = false,
+    val isAssistantModelFileAvailable: Boolean = false
 )
 
 @HiltViewModel
@@ -50,7 +56,8 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
     private val resolveMaskedResponseUseCase: ResolveMaskedResponseUseCase,
     private val initializeAssistantEngineUseCase: InitializeAssistantEngineUseCase,
     private val observeAssistantEngineStatusUseCase: ObserveAssistantEngineStatusUseCase,
-    private val findAssistantModelFileUseCase: FindAssistantModelFileUseCase
+    private val findAssistantModelFileUseCase: FindAssistantModelFileUseCase,
+    private val getAssistantSetupCompletedUseCase: GetAssistantSetupCompletedUseCase
 ) : ViewModel(){
 
     private var _shellOutputs = MutableStateFlow(emptyList<ShellResult>())
@@ -84,6 +91,26 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
     val shellError = _shellError.asSharedFlow()
     val shellScreenUiState = _shellScreenUiState.asStateFlow()
 
+    suspend fun getAssistantSetupCompleted(): Boolean {
+
+        return getAssistantSetupCompletedUseCase()
+
+    }
+
+    fun onAssistantSetupError(error: Throwable) {
+
+        viewModelScope.launch {
+            _shellError.emit(
+                value = AssistantError(
+                    errorMessage = "无法打开智能助理",
+                    errorCause = error.stackTraceToString(),
+                    errorCompanion = "无法读取引导状态或打开设置页面，请重试。"
+                )
+            )
+        }
+
+    }
+
     fun executeCommand(shellCommand: ShellCommand){
         viewModelScope.launch {
             val shellOutput = executeShellCommandUseCase(shellCommand)
@@ -112,6 +139,7 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
     }
 
     fun resolveMaskedCommand(prompt: String) {
+
         if (!_shellScreenUiState.value.isTextFieldEnabled) {
             return
         }
@@ -121,53 +149,66 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
                 uiState.copy(isTextFieldEnabled = false)
             }
 
-            try {
-                resolveMaskedResponseUseCase(prompt)
-                    .onOk { shellCommand ->
-                        val shellCode = shellCommand.shellCode
-                        when {
-                            shellCommand.status == AssistantJudgeStatus.illegal -> {
-                                _resolvedMaskedCommand.emit("")
-                                _shellError.emit(
-                                    AssistantError(
-                                        errorMessage = context.getString(
-                                            R.string.shell_screen_assistant_error_command_rejected_title
-                                        ),
-                                        errorCompanion = context.getString(
-                                            R.string.shell_screen_assistant_error_command_rejected_description
-                                        )
-                                    )
-                                )
-                            }
-                            shellCode == null -> {
-                                _resolvedMaskedCommand.emit("")
-                                _shellError.emit(
-                                    AssistantError(
-                                        errorMessage = context.getString(
-                                            R.string.shell_screen_assistant_error_no_command_title
-                                        ),
-                                        errorCompanion = context.getString(
-                                            R.string.shell_screen_assistant_error_no_command_description
-                                        )
-                                    )
-                                )
-                            }
-                            else -> {
-                                _resolvedMaskedCommand.emit(shellCode)
-                            }
-                        }
-                    }
-                    .onErr { llmError ->
-                        _resolvedMaskedCommand.emit("")
-                        Log.d("ShellScreenViewModel",llmError.errorMessage)
-                        _shellError.emit(llmError)
-                    }
-            } finally {
-                _shellScreenUiState.update { uiState ->
-                    uiState.copy(isTextFieldEnabled = true)
+            resolveMaskedResponseUseCase(prompt = prompt)
+                .onOk { assistantResponse ->
+                    onAssistantResponse(assistantResponse = assistantResponse)
                 }
+                .onErr { assistantError ->
+                    Log.d("ShellScreenViewModel", assistantError.errorMessage)
+                    onAssistantError(assistantError = assistantError)
+                }
+
+            _shellScreenUiState.update { uiState ->
+                uiState.copy(isTextFieldEnabled = true)
             }
         }
+    }
+
+    private suspend fun onAssistantResponse(
+        assistantResponse: AssistantResponse
+    ) {
+
+        val shellCode = assistantResponse.shellCode
+
+        when {
+            assistantResponse.status == AssistantJudgeStatus.illegal -> {
+                onAssistantError(
+                    assistantError = AssistantError(
+                        errorMessage = context.getString(
+                            R.string.shell_screen_assistant_error_command_rejected_title
+                        ),
+                        errorCompanion = context.getString(
+                            R.string.shell_screen_assistant_error_command_rejected_description
+                        )
+                    )
+                )
+            }
+            shellCode == null -> {
+                onAssistantError(
+                    assistantError = AssistantError(
+                        errorMessage = context.getString(
+                            R.string.shell_screen_assistant_error_no_command_title
+                        ),
+                        errorCompanion = context.getString(
+                            R.string.shell_screen_assistant_error_no_command_description
+                        )
+                    )
+                )
+            }
+            else -> {
+                _resolvedMaskedCommand.emit(value = shellCode)
+            }
+        }
+
+    }
+
+    private suspend fun onAssistantError(
+        assistantError: AssistantError
+    ) {
+
+        _resolvedMaskedCommand.emit(value = "")
+        _shellError.emit(value = assistantError)
+
     }
 
     fun resetShellOutput() {
@@ -181,21 +222,66 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
     }
 
     fun initializeAssistantEngine() {
+
+
+        if (_shellScreenUiState.value.isAssistantEngineReloading) {
+            return
+        }
+        _shellScreenUiState.update { uiState ->
+            uiState.copy(
+                isAssistantEngineReloading = true,
+                isAssistantEngineReloadSuccessful = false
+            )
+        }
+
         viewModelScope.launch {
+
             initializeAssistantEngineUseCase()
-                .onErr { assistantError ->
-                    _shellError.emit(assistantError)
+                .onOk {
+                    _shellScreenUiState.update { uiState ->
+                        uiState.copy(
+                            isAssistantEngineReloadSuccessful = true,
+                            isAssistantEngineReloading = false
+                        )
+                    }
                 }
+                .onErr { assistantError ->
+                    _shellScreenUiState.update { uiState ->
+                        uiState.copy(isAssistantEngineReloading = false)
+                    }
+
+                    _shellError.emit(value = assistantError)
+                }
+
         }
     }
 
     fun findAssistantModelFile() {
+
+        if (_shellScreenUiState.value.isAssistantModelFileChecking) {
+            return
+        }
+        _shellScreenUiState.update { uiState ->
+            uiState.copy(
+                isAssistantModelFileChecking = true,
+                isAssistantModelFileAvailable = false
+            )
+        }
+
         viewModelScope.launch {
+
             val assistantModelFile = findAssistantModelFileUseCase()
+
+            _shellScreenUiState.update { uiState ->
+                uiState.copy(
+                    isAssistantModelFileAvailable = assistantModelFile != null,
+                    isAssistantModelFileChecking = false
+                )
+            }
 
             if (assistantModelFile == null) {
                 _shellError.emit(
-                    AssistantError(
+                    value = AssistantError(
                         errorMessage = context.getString(
                             R.string.shell_screen_assistant_error_model_file_not_found_title
                         ),
@@ -204,6 +290,12 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
                         )
                     )
                 )
+
+                _shellScreenUiState.update { uiState ->
+                    uiState.copy(
+                        isAssistantModelFileChecking = false
+                    )
+                }
             }
         }
     }
