@@ -97,6 +97,20 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
 
     }
 
+    fun onAssistantSetupError(error: Throwable) {
+
+        viewModelScope.launch {
+            _shellError.emit(
+                value = AssistantError(
+                    errorMessage = "无法打开智能助理",
+                    errorCause = error.stackTraceToString(),
+                    errorCompanion = "无法读取引导状态或打开设置页面，请重试。"
+                )
+            )
+        }
+
+    }
+
     fun executeCommand(shellCommand: ShellCommand){
         viewModelScope.launch {
             val shellOutput = executeShellCommandUseCase(shellCommand)

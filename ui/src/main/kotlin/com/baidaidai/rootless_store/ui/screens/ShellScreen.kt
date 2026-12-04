@@ -1,5 +1,6 @@
 package com.baidaidai.rootless_store.ui.screens
 
+import android.content.Intent
 import android.graphics.Color
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -58,15 +59,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.baidaidai.rootless_store.ui.R
+import com.baidaidai.rootless_store.ui.AssistantSetupActivity
 import com.baidaidai.rootless_store.domain.assistant.error.AssistantError
 import com.baidaidai.rootless_store.domain.assistant.model.AssistantEngineStatus
 import com.baidaidai.rootless_store.domain.execution.model.ExecutionResultTag
@@ -85,6 +89,7 @@ import com.baidaidai.rootless_store.ui.components.pluginScreen.ColorfulBadge
 import com.baidaidai.rootless_store.ui.theme.ColorFactory
 import com.baidaidai.rootless_store.ui.theme.SuccessColorSet
 import com.baidaidai.rootless_store.ui.theme.getListItemColors
+import kotlinx.coroutines.launch
 
 @Composable
 fun ShellScreen(
@@ -96,6 +101,9 @@ fun ShellScreen(
     var shellEnvironment by remember { mutableStateOf(ShellEnvironment.AppShell) }
     var isEnvironmentMenuExpanded by remember { mutableStateOf(false) }
     var shellError by remember { mutableStateOf<AssistantError?>(null) }
+    var isAssistantSetupChecking by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     val shellOutputs by shellScreenViewModel.shellOutputs.collectAsState()
     val isRootShellAvailable by shellScreenViewModel.isRootShellAvailable.collectAsState()
@@ -508,8 +516,23 @@ fun ShellScreen(
                                                 shellScreenViewModel.executeCommand(shellCommand)
                                             },
                                             onLongClick = {
-                                                // 长按
-                                                shellScreenViewModel.resolveMaskedCommand(shellCommand.commandContent)
+                                                if (!isAssistantSetupChecking && shellScreenUiState.isTextFieldEnabled) {
+                                                    isAssistantSetupChecking = true
+                                                    val prompt = shellCommand.commandContent
+                                                    coroutineScope.launch {
+                                                        runCatching {
+                                                            val isSetupCompleted = shellScreenViewModel.getAssistantSetupCompleted()
+                                                            if (isSetupCompleted) {
+                                                                shellScreenViewModel.resolveMaskedCommand(prompt = prompt)
+                                                            } else {
+                                                                context.startActivity(Intent(context, AssistantSetupActivity::class.java))
+                                                            }
+                                                        }.onFailure { error ->
+                                                            shellScreenViewModel.onAssistantSetupError(error = error)
+                                                        }
+                                                        isAssistantSetupChecking = false
+                                                    }
+                                                }
                                             }
                                         ),
                                     shape = SplitButtonDefaults.leadingButtonShapesFor(
