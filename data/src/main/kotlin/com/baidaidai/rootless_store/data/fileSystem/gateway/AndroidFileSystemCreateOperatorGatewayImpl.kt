@@ -44,24 +44,76 @@ class AndroidFileSystemCreateOperatorGatewayImpl @Inject constructor(
         }
     }
 
+    override fun createTemporaryFile(
+        directory: File,
+        prefix: String,
+        suffix: String
+    ): File {
+
+        return File.createTempFile(prefix, suffix, directory)
+
+    }
+
     fun writeTextFile(parentDirectory: File, fileName: String, content: String): File {
         val targetFile = File(parentDirectory, fileName)
         targetFile.writeText(content)
         return targetFile
     }
 
-    fun copyUriToFile(originFileUri: Uri, targetFile: File): File {
-        targetFile.parentFile?.mkdirs()
+    /**
+     * 将 URI 指向的内容复制到目标文件，必要时创建父目录。
+     *
+     * 本方法不会切换线程，调用方应在适合文件操作的调度器中调用。
+     *
+     * @param originFileUri 源文件的 Android URI。
+     * @param targetFile 复制内容写入的目标文件。
+     * @return 复制完成后的目标文件。
+     * @since 2026-09-04
+     * @lastModified 2026-12-04
+     */
+    suspend fun copyUriToFile(
+        originFileUri: Uri,
+        targetFile: File
+    ): File {
 
-        context.contentResolver.openInputStream(originFileUri).use { originInputStream ->
+        targetFile.parentFile?.mkdirs()
+        val originInputStream = requireNotNull(
+            context.contentResolver.openInputStream(originFileUri)
+        ) {
+            "无法读取所选文件。"
+        }
+
+        originInputStream.use { inputStream ->
+
             FileOutputStream(targetFile).use { targetOutputStream ->
-                originInputStream!!.copyTo(targetOutputStream)
+
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val bytesRead = inputStream.read(buffer)
+                    if (bytesRead < 0) break
+                    targetOutputStream.write(buffer, 0, bytesRead)
+                }
+
             }
+
         }
 
         return targetFile
+
     }
 
+    /**
+     * 将源文件内容复制到目标文件，必要时创建目标父目录，并保留源文件。
+     *
+     * 此方法支持直接覆盖已有目标文件，但复制不是原子操作。
+     * 如果写入中断或失败，目标文件可能为空或只包含部分内容，原有内容无法保证保留。
+     *
+     * @param originFile 需要复制的源文件。
+     * @param targetFile 复制内容写入的目标文件。
+     * @return 复制完成后的目标文件。
+     * @since 2026-10-21
+     * @lastModified 2026-12-04
+     */
     fun copyFileToFile(originFile: File, targetFile: File): File {
         targetFile.parentFile?.mkdirs()
         originFile.inputStream().use { originInputStream ->

@@ -13,4 +13,16 @@ interface AndroidFileSystemCreateOperatorGateway {
         directory: File
     ): File?
 
+    /**
+     * 在指定目录中创建具有唯一名称的临时文件。
+     *
+     * @since 2026-12-03
+     * @lastModified 2026-12-03
+     */
+    fun createTemporaryFile(
+        directory: File,
+        prefix: String,
+        suffix: String
+    ): File
+
 }

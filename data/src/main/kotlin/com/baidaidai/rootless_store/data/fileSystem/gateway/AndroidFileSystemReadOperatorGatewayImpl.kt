@@ -23,6 +23,35 @@ class AndroidFileSystemReadOperatorGatewayImpl @Inject constructor(
     }
 
     // Read FS Operator
+    /**
+     * 读取文件开头最多指定数量的字节，不将整个文件加载到内存。
+     *
+     * @since 2026-12-03
+     * @lastModified 2026-12-03
+     */
+    fun readFileHeader(
+        file: File,
+        byteCount: Int
+    ): ByteArray {
+
+        require(byteCount >= 0)
+        val header = ByteArray(byteCount)
+        var totalBytesRead = 0
+
+        file.inputStream().use { inputStream ->
+
+            while (totalBytesRead < byteCount) {
+                val bytesRead = inputStream.read(header, totalBytesRead, byteCount - totalBytesRead)
+                if (bytesRead < 0) break
+                totalBytesRead += bytesRead
+            }
+
+        }
+
+        return header.copyOf(newSize = totalBytesRead)
+
+    }
+
     private fun loadRawManifest(uri: Uri, manifestFileName: String): String? {
         val inputStream = context.contentResolver.openInputStream(uri) ?: return null
         return inputStream.use { loadRawManifest(it, manifestFileName) }
