@@ -51,6 +51,11 @@
     <string name="shizuku_adb_screen_action_card_step_2_title">連線到 Shizuku UserService</string>
     <string name="shizuku_adb_screen_action_card_step_2_description">請連線到 Shizuku UserService 以完成最後準備</string>
 
+    <!-- Shizuku ADB Screen: Process Service -->
+    <string name="shizuku_adb_screen_process_service_step_label">步驟 2（選用）</string>
+    <string name="shizuku_adb_screen_process_service_title">連線到 Shizuku Process UserService</string>
+    <string name="shizuku_adb_screen_process_service_description">啟用 App 的 Process 查詢功能</string>
+
     <!-- Shizuku ADB Screen: Bottom Sheet -->
     <string name="shizuku_adb_screen_bottom_sheet_title">已完成</string>
     <!-- Countdown text is intentionally split to avoid format parameters for now. -->
@@ -89,6 +94,68 @@
     <string name="shell_screen_assistant_error_no_command_description">助手回傳了合法結果，但沒有提供 shellCode</string>
     <string name="shell_screen_assistant_error_model_file_not_found_title">找不到模型檔案</string>
     <string name="shell_screen_assistant_error_model_file_not_found_description">請將 Qwen.litertlm 放入 /sdcard/Android/data/com.baidaidai.rootless_store/files/models 資料夾</string>
+
+    <!-- Assistant Setup: Welcome Page -->
+    <string name="assistant_setup_welcome_title">歡迎使用你的智慧助理</string>
+    <string name="assistant_setup_welcome_description">將你的想法轉換成 Shell 指令，並在執行前由你確認</string>
+
+    <!-- Assistant Setup: Model Page -->
+    <string name="assistant_setup_model_importing_title">正在匯入模型</string>
+    <string name="assistant_setup_model_failed_title">模型匯入失敗</string>
+    <string name="assistant_setup_model_ready_title">模型格式檢查通過</string>
+    <string name="assistant_setup_model_select_title">選擇本機模型</string>
+    <string name="assistant_setup_model_importing_description">正在匯入並檢查模型檔案，請稍候</string>
+    <string name="assistant_setup_model_failed_description">無法匯入檔案或檔案格式不符，請重新選擇</string>
+    <string name="assistant_setup_model_ready_description">檔案標頭檢查通過；模型能否載入將於首次使用時確認</string>
+    <string name="assistant_setup_model_select_description">選擇 LiteRT LM 模型檔案，匯入時將檢查檔案格式</string>
+
+    <!-- Assistant Setup: Summary Page -->
+    <string name="assistant_setup_summary_title">開始之前</string>
+    <string name="assistant_setup_summary_description">了解助理的能力與限制</string>
+    <string name="assistant_setup_summary_generate_title">產生 Shell 指令</string>
+    <string name="assistant_setup_summary_generate_description">助理能根據你的描述產生對應的 Shell 指令</string>
+    <string name="assistant_setup_summary_accuracy_title">無法保證結果正確</string>
+    <string name="assistant_setup_summary_accuracy_description">模型可能出錯，請仔細核對程式碼</string>
+    <string name="assistant_setup_summary_local_title">目前使用裝置端模型</string>
+    <string name="assistant_setup_summary_local_description">模型在裝置上執行；後續計畫支援雲端功能</string>
+
+    <!-- Assistant Setup: Navigation -->
+    <string name="assistant_setup_top_bar_back_description">返回</string>
+    <string name="assistant_setup_bottom_bar_finish">完成</string>
+    <string name="assistant_setup_bottom_bar_continue">繼續</string>
+    <string name="assistant_setup_bottom_bar_countdown">{seconds} 秒後可繼續操作</string>
+    <string name="assistant_setup_bottom_bar_importing">正在匯入並檢查模型</string>
+    <string name="assistant_setup_bottom_bar_reselect">重新選擇模型</string>
+    <string name="assistant_setup_bottom_bar_select">選擇模型檔案</string>
+
+    <!-- Assistant Setup: Errors -->
+    <string name="assistant_setup_error_confirm">確定</string>
+    <string name="assistant_setup_error_import_description">無法讀取或匯入模型檔案，請重新選擇</string>
+    <string name="assistant_setup_error_read_cause">讀取檔案失敗</string>
+    <string name="assistant_setup_error_save_title">無法完成設定</string>
+    <string name="assistant_setup_error_save_description">無法儲存引導狀態，請重試</string>
+    <string name="shell_screen_assistant_error_open_title">無法開啟智慧助理</string>
+    <string name="shell_screen_assistant_error_open_description">無法讀取引導狀態或開啟設定頁面，請重試</string>
+
+    <!-- Process Manager: Screen -->
+    <string name="process_manager_top_app_bar_title">處理程序</string>
+    <string name="process_manager_search_placeholder">處理程序名稱或 PID</string>
+    <string name="process_manager_no_matches">沒有符合的處理程序</string>
+    <string name="process_manager_unknown_label">未知</string>
+
+    <!-- Process Manager: Filter -->
+    <string name="process_manager_filter_description">篩選處理程序</string>
+    <string name="process_manager_filter_all">所有處理程序</string>
+    <string name="process_manager_filter_android">Android 應用程式</string>
+    <string name="process_manager_filter_linux">Linux 處理程序</string>
+
+    <!-- Process Manager: Sort -->
+    <string name="process_manager_sort_description">排序處理程序</string>
+    <string name="process_manager_sort_default">預設順序</string>
+    <string name="process_manager_sort_pid_ascending">PID：由小到大</string>
+    <string name="process_manager_sort_pid_descending">PID：由大到小</string>
+    <string name="process_manager_sort_name_ascending">名稱：A 到 Z</string>
+    <string name="process_manager_sort_name_descending">名稱：Z 到 A</string>
 
     <!-- Plugin Screen: Top App Bar -->
     <string name="plugin_screen_top_app_bar_title">外掛頁</string>

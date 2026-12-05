@@ -18,4 +18,20 @@
     <string name="assistant_api_model_directory_unavailable_description">無法建立模型目錄，請檢查儲存空間後再試一次</string>
     <string name="assistant_api_model_file_not_found_title">找不到模型檔案</string>
     <string name="assistant_api_model_file_not_found_description">模型目錄中應包含 Qwen.litertlm，請將模型檔案放入該目錄後再試一次</string>
+    <!-- File System: Errors -->
+    <string name="file_system_read_selected_file_failed">無法讀取所選檔案</string>
+
+    <!-- Process Gateway: Errors -->
+    <string name="process_gateway_shizuku_error_title">Shizuku 錯誤</string>
+    <string name="process_gateway_shizuku_unavailable_cause">Shizuku 無法使用</string>
+    <string name="process_gateway_start_shizuku_to_terminate">終止處理程序前請先啟動 Shizuku</string>
+    <string name="process_gateway_user_service_disconnected_cause">Shizuku User Service 尚未連線</string>
+    <string name="process_gateway_shell_service_unreachable">Rootless Store 無法連線至 Shizuku Shell 服務</string>
+    <string name="process_gateway_termination_failed">Shizuku 終止處理程序時發生錯誤</string>
+    <string name="process_gateway_permission_required">查看處理程序前請啟動 Shizuku 並授予權限</string>
+    <string name="process_gateway_service_unavailable_title">處理程序服務無法使用</string>
+    <string name="process_gateway_activate_service">查看處理程序前請在 Shizuku 頁面啟用處理程序服務</string>
+    <string name="process_gateway_prepare_failed">Shizuku 準備處理程序掃描器時發生錯誤</string>
+    <string name="process_gateway_read_failed">Shizuku 讀取處理程序清單時發生錯誤</string>
+
 </resources>

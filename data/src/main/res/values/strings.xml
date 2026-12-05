@@ -20,4 +20,20 @@
     <string name="assistant_api_model_directory_unavailable_description">Could not create the model directory. Check storage availability and try again</string>
     <string name="assistant_api_model_file_not_found_title">Model file not found</string>
     <string name="assistant_api_model_file_not_found_description">Expected Qwen.litertlm in the model directory. Place the model there and try again</string>
+    <!-- File System: Errors -->
+    <string name="file_system_read_selected_file_failed">Could not read the selected file</string>
+
+    <!-- Process Gateway: Errors -->
+    <string name="process_gateway_shizuku_error_title">Shizuku Error</string>
+    <string name="process_gateway_shizuku_unavailable_cause">Shizuku is unavailable</string>
+    <string name="process_gateway_start_shizuku_to_terminate">Start Shizuku before terminating a process</string>
+    <string name="process_gateway_user_service_disconnected_cause">The Shizuku User Service is not connected</string>
+    <string name="process_gateway_shell_service_unreachable">Rootless Store could not reach the Shizuku shell service</string>
+    <string name="process_gateway_termination_failed">Shizuku failed while terminating this process</string>
+    <string name="process_gateway_permission_required">Start Shizuku and grant permission before viewing processes</string>
+    <string name="process_gateway_service_unavailable_title">Process service unavailable</string>
+    <string name="process_gateway_activate_service">Activate the process service in the Shizuku screen before viewing processes</string>
+    <string name="process_gateway_prepare_failed">Shizuku failed while preparing the process scanner</string>
+    <string name="process_gateway_read_failed">Shizuku failed while reading the process list</string>
+
 </resources>
