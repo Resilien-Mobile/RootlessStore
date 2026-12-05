@@ -2,6 +2,10 @@
 
 package com.baidaidai.rootless_store.ui.components.processManager
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.baidaidai.rootless_store.ui.R
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -37,6 +41,7 @@ fun ProcessManagerSortButton(
     onSortOrderSelected: (ProcessManagerSortOrder) -> Unit
 ) {
 
+    val context = LocalContext.current
     var isSortMenuExpanded by remember { mutableStateOf(false) }
 
     Box {
@@ -63,7 +68,7 @@ fun ProcessManagerSortButton(
 
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Sort,
-                contentDescription = "Sort processes"
+                contentDescription = stringResource(R.string.process_manager_sort_description)
             )
 
         }
@@ -89,11 +94,11 @@ fun ProcessManagerSortButton(
             itemText = { processSortOrder ->
 
                 when (processSortOrder) {
-                    ProcessManagerSortOrder.Default -> "Default order"
-                    ProcessManagerSortOrder.PidAscending -> "PID: low to high"
-                    ProcessManagerSortOrder.PidDescending -> "PID: high to low"
-                    ProcessManagerSortOrder.NameAscending -> "Name: A to Z"
-                    ProcessManagerSortOrder.NameDescending -> "Name: Z to A"
+                    ProcessManagerSortOrder.Default -> context.getString(R.string.process_manager_sort_default)
+                    ProcessManagerSortOrder.PidAscending -> context.getString(R.string.process_manager_sort_pid_ascending)
+                    ProcessManagerSortOrder.PidDescending -> context.getString(R.string.process_manager_sort_pid_descending)
+                    ProcessManagerSortOrder.NameAscending -> context.getString(R.string.process_manager_sort_name_ascending)
+                    ProcessManagerSortOrder.NameDescending -> context.getString(R.string.process_manager_sort_name_descending)
                 }
 
             }

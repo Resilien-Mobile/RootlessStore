@@ -5,6 +5,9 @@
 
 package com.baidaidai.rootless_store.ui.components.processManager
 
+import androidx.compose.ui.res.stringResource
+import com.baidaidai.rootless_store.ui.R
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -50,7 +53,7 @@ object ProcessManagerNecessaryComponents {
             title = {
 
                 Text(
-                    text = "Process"
+                    text = stringResource(R.string.process_manager_top_app_bar_title)
                 )
 
             },
