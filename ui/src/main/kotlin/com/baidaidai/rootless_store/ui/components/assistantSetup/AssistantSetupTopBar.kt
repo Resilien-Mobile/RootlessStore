@@ -2,6 +2,8 @@
 
 package com.baidaidai.rootless_store.ui.components.assistantSetup
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -56,7 +58,7 @@ fun AssistantSetupTopBar(
 
                 Icon(
                     painter = painterResource(id = R.drawable.material_symbols_arrow_back),
-                    contentDescription = "返回"
+                    contentDescription = stringResource(R.string.assistant_setup_top_bar_back_description)
                 )
 
             }

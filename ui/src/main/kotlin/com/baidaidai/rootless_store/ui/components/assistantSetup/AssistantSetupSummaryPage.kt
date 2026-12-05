@@ -2,6 +2,8 @@
 
 package com.baidaidai.rootless_store.ui.components.assistantSetup
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,14 +71,14 @@ fun AssistantSetupSummaryPage() {
         }
         VerticalSpacer(height = 24.dp)
         Text(
-            text = "开始之前",
+            text = stringResource(R.string.assistant_setup_summary_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
         VerticalSpacer(height = 12.dp)
         Text(
-            text = "了解助理的能力与边界。",
+            text = stringResource(R.string.assistant_setup_summary_description),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -87,14 +89,14 @@ fun AssistantSetupSummaryPage() {
             headlineContent = {
 
                 Text(
-                    text = "生成 Shell 指令"
+                    text = stringResource(R.string.assistant_setup_summary_generate_title)
                 )
 
             },
             supportingContent = {
 
                 Text(
-                    text = "助理能根据你的描述生成对应 Shell 指令"
+                    text = stringResource(R.string.assistant_setup_summary_generate_description)
                 )
 
             },
@@ -119,14 +121,14 @@ fun AssistantSetupSummaryPage() {
             headlineContent = {
 
                 Text(
-                    text = "无法保证结果正确"
+                    text = stringResource(R.string.assistant_setup_summary_accuracy_title)
                 )
 
             },
             supportingContent = {
 
                 Text(
-                    text = "模型可能出错，请仔细核对代码"
+                    text = stringResource(R.string.assistant_setup_summary_accuracy_description)
                 )
 
             },
@@ -144,14 +146,14 @@ fun AssistantSetupSummaryPage() {
             headlineContent = {
 
                 Text(
-                    text = "当前使用端侧模型"
+                    text = stringResource(R.string.assistant_setup_summary_local_title)
                 )
 
             },
             supportingContent = {
 
                 Text(
-                    text = "模型在设备上运行；后续计划支持云端能力。"
+                    text = stringResource(R.string.assistant_setup_summary_local_description)
                 )
 
             },

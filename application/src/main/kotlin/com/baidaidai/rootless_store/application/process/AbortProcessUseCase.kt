@@ -1,5 +1,9 @@
 package com.baidaidai.rootless_store.application.process
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.baidaidai.rootless_store.application.R
+
 import com.baidaidai.rootless_store.domain.process.error.ProcessError
 import com.baidaidai.rootless_store.domain.process.gateway.ProcessGateway
 import com.github.michaelbull.result.Err
@@ -9,6 +13,7 @@ import com.github.michaelbull.result.getOrElse
 import javax.inject.Inject
 
 class AbortProcessUseCase @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val processGateway: ProcessGateway
 ) {
 
@@ -21,9 +26,9 @@ class AbortProcessUseCase @Inject constructor(
         }.getOrElse { throwable ->
             return Err(
                 ProcessError(
-                    errorMessage = "Shizuku Error",
+                    errorMessage = context.getString(R.string.process_abort_shizuku_error_title),
                     errorCause = throwable.stackTraceToString(),
-                    errorCompanion = "Shizuku failed while terminating this process."
+                    errorCompanion = context.getString(R.string.process_abort_shizuku_error_description)
                 )
             )
         }
@@ -32,7 +37,7 @@ class AbortProcessUseCase @Inject constructor(
             .getOrElse { shizukuError ->
                 return Err(
                     ProcessError(
-                        errorMessage = "Shizuku Error",
+                        errorMessage = context.getString(R.string.process_abort_shizuku_error_title),
                         errorCause = shizukuError.errorCause,
                         errorCompanion = shizukuError.errorCompanion
                     )
@@ -44,8 +49,8 @@ class AbortProcessUseCase @Inject constructor(
         }else{
             Err(
                 ProcessError(
-                    errorMessage = "Permission Denied",
-                    errorCompanion = "This operation requires a higher-privilege context."
+                    errorMessage = context.getString(R.string.process_abort_permission_denied_title),
+                    errorCompanion = context.getString(R.string.process_abort_permission_denied_description)
                 )
             )
         }

@@ -1,5 +1,7 @@
 package com.baidaidai.rootless_store.ui.components.processManager
 
+import androidx.compose.ui.res.stringResource
+
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
@@ -54,10 +56,10 @@ fun ProcessManagerListItem(
 
             Text(
                 text = when (processInfo.processType) {
-                    ProcessType.Unknown -> "Unknown"
+                    ProcessType.Unknown -> stringResource(R.string.process_manager_unknown_label)
                     else -> processInfo.processName
                         ?: processInfo.packageName
-                        ?: processInfo.processType.name
+                        ?: stringResource(R.string.process_manager_unknown_label)
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

@@ -2,6 +2,8 @@
 
 package com.baidaidai.rootless_store.ui.components.assistantSetup
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,14 +51,14 @@ fun AssistantSetupWelcomePage() {
         )
         VerticalSpacer(height = 32.dp)
         Text(
-            text = "欢迎迎接你的智能助理",
+            text = stringResource(R.string.assistant_setup_welcome_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
         VerticalSpacer(height = 16.dp)
         Text(
-            text = "将你的想法转换成 Shell 命令，在执行前由你确认。",
+            text = stringResource(R.string.assistant_setup_welcome_description),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

@@ -2,6 +2,8 @@
 
 package com.baidaidai.rootless_store.ui.components.processManager
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -36,7 +38,7 @@ fun ProcessManagerSearchField(
         placeholder = {
 
             Text(
-                text = "Process name or PID"
+                text = stringResource(R.string.process_manager_search_placeholder)
             )
 
         },

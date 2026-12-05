@@ -2,6 +2,8 @@
 
 package com.baidaidai.rootless_store.ui.components.assistantSetup
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,14 +82,14 @@ fun AssistantSetupModelPage(
                 when {
                     isModelImportFailed -> Icon(
                         painter = painterResource(id = R.drawable.outline_close_24),
-                        contentDescription = "模型导入失败",
+                        contentDescription = stringResource(R.string.assistant_setup_model_failed_title),
                         tint = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.size(size = 56.dp)
                     )
 
                     isModelReady -> Icon(
                         painter = painterResource(id = R.drawable.material_symbols_check),
-                        contentDescription = "模型格式检查通过",
+                        contentDescription = stringResource(R.string.assistant_setup_model_ready_title),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(size = 56.dp)
                     )
@@ -107,10 +109,10 @@ fun AssistantSetupModelPage(
         VerticalSpacer(height = 32.dp)
         Text(
             text = when {
-                isImportingModel -> "正在导入模型"
-                isModelImportFailed -> "模型导入失败"
-                isModelReady -> "模型格式检查通过"
-                else -> "选择本地模型"
+                isImportingModel -> stringResource(R.string.assistant_setup_model_importing_title)
+                isModelImportFailed -> stringResource(R.string.assistant_setup_model_failed_title)
+                isModelReady -> stringResource(R.string.assistant_setup_model_ready_title)
+                else -> stringResource(R.string.assistant_setup_model_select_title)
             },
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
@@ -119,10 +121,10 @@ fun AssistantSetupModelPage(
         VerticalSpacer(height = 16.dp)
         Text(
             text = when {
-                isImportingModel -> "正在导入并检查模型文件，请稍候。"
-                isModelImportFailed -> "无法导入文件或文件格式不符，请重新选择。"
-                isModelReady -> "文件头检查通过；模型能否加载将在首次使用时确认。"
-                else -> "选择 LiteRT LM 模型文件，导入时将检查文件格式。"
+                isImportingModel -> stringResource(R.string.assistant_setup_model_importing_description)
+                isModelImportFailed -> stringResource(R.string.assistant_setup_model_failed_description)
+                isModelReady -> stringResource(R.string.assistant_setup_model_ready_description)
+                else -> stringResource(R.string.assistant_setup_model_select_description)
             },
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -18,4 +18,20 @@
     <string name="assistant_api_model_directory_unavailable_description">无法创建模型目录，请检查存储空间后重试</string>
     <string name="assistant_api_model_file_not_found_title">未找到模型文件</string>
     <string name="assistant_api_model_file_not_found_description">模型目录中应包含 Qwen.litertlm，请将模型文件放入该目录后重试</string>
+    <!-- File System: Errors -->
+    <string name="file_system_read_selected_file_failed">无法读取所选文件</string>
+
+    <!-- Process Gateway: Errors -->
+    <string name="process_gateway_shizuku_error_title">Shizuku 错误</string>
+    <string name="process_gateway_shizuku_unavailable_cause">Shizuku 不可用</string>
+    <string name="process_gateway_start_shizuku_to_terminate">终止进程前请先启动 Shizuku</string>
+    <string name="process_gateway_user_service_disconnected_cause">Shizuku User Service 未连接</string>
+    <string name="process_gateway_shell_service_unreachable">Rootless Store 无法连接 Shizuku Shell 服务</string>
+    <string name="process_gateway_termination_failed">Shizuku 终止进程时发生错误</string>
+    <string name="process_gateway_permission_required">查看进程前请启动 Shizuku 并授予权限</string>
+    <string name="process_gateway_service_unavailable_title">进程服务不可用</string>
+    <string name="process_gateway_activate_service">查看进程前请在 Shizuku 页面启用进程服务</string>
+    <string name="process_gateway_prepare_failed">Shizuku 准备进程扫描器时发生错误</string>
+    <string name="process_gateway_read_failed">Shizuku 读取进程列表时发生错误</string>
+
 </resources>

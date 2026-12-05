@@ -1,4 +1,17 @@
 <resources>
     <string name="execute_plugin_shizuku_permission_denied">Shizuku permission was denied, so this plugin cannot run. Would you like to open Shizuku to grant it?</string>
     <string name="uninstall_plugin_shizuku_permission_required">Shizuku permission is required to uninstall this plugin. Please grant permission and try again.</string>
+    <!-- Assistant Model Import: Errors -->
+    <string name="assistant_model_import_error_title">Model import failed</string>
+    <string name="assistant_model_import_error_description">Could not read or import the selected model file</string>
+    <string name="assistant_model_import_storage_unavailable">The app external files directory is unavailable</string>
+    <string name="assistant_model_import_directory_unavailable">Could not create the model directory</string>
+    <string name="assistant_model_import_invalid_format">The selected file is not in LiteRT-LM format</string>
+
+    <!-- Process: Termination Errors -->
+    <string name="process_abort_shizuku_error_title">Shizuku Error</string>
+    <string name="process_abort_shizuku_error_description">Shizuku failed while terminating this process</string>
+    <string name="process_abort_permission_denied_title">Permission Denied</string>
+    <string name="process_abort_permission_denied_description">This operation requires a higher-privilege context</string>
+
 </resources>

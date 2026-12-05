@@ -2,6 +2,9 @@
 
 package com.baidaidai.rootless_store.ui.components.processManager
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
@@ -37,6 +40,7 @@ fun ProcessManagerFilterButton(
     onFilterSelected: (ProcessManagerFilter) -> Unit
 ) {
 
+    val context = LocalContext.current
     var isFilterMenuExpanded by remember { mutableStateOf(false) }
 
     Box {
@@ -63,7 +67,7 @@ fun ProcessManagerFilterButton(
 
             Icon(
                 painter = painterResource(id = R.drawable.material_symbols_filter_list),
-                contentDescription = "Filter processes"
+                contentDescription = stringResource(R.string.process_manager_filter_description)
             )
 
         }
@@ -89,10 +93,10 @@ fun ProcessManagerFilterButton(
             itemText = { processFilter ->
 
                 when (processFilter) {
-                    ProcessManagerFilter.All -> "All processes"
-                    ProcessManagerFilter.AndroidPackage -> "Android apps"
-                    ProcessManagerFilter.LinuxProcess -> "Linux processes"
-                    ProcessManagerFilter.Unknown -> "Unknown"
+                    ProcessManagerFilter.All -> context.getString(R.string.process_manager_filter_all)
+                    ProcessManagerFilter.AndroidPackage -> context.getString(R.string.process_manager_filter_android)
+                    ProcessManagerFilter.LinuxProcess -> context.getString(R.string.process_manager_filter_linux)
+                    ProcessManagerFilter.Unknown -> context.getString(R.string.process_manager_unknown_label)
                 }
 
             }

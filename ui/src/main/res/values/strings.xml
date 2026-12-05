@@ -55,6 +55,11 @@
     <string name="shizuku_adb_screen_action_card_step_2_title">Connect to Shizuku UserService</string>
     <string name="shizuku_adb_screen_action_card_step_2_description">Connect to the Shizuku UserService to complete the final setup</string>
 
+    <!-- Shizuku ADB Screen: Process Service -->
+    <string name="shizuku_adb_screen_process_service_step_label">Step 2 (optional)</string>
+    <string name="shizuku_adb_screen_process_service_title">Connect to Shizuku Process UserService</string>
+    <string name="shizuku_adb_screen_process_service_description">Enable process querying for the app</string>
+
     <!-- Shizuku ADB Screen: Bottom Sheet -->
     <string name="shizuku_adb_screen_bottom_sheet_title">All done</string>
     <!-- Countdown text is intentionally split to avoid format parameters for now. -->
@@ -93,6 +98,68 @@
     <string name="shell_screen_assistant_error_no_command_description">The assistant returned a legal response without shellCode</string>
     <string name="shell_screen_assistant_error_model_file_not_found_title">Model file not found</string>
     <string name="shell_screen_assistant_error_model_file_not_found_description">Place Qwen.litertlm in the /sdcard/Android/data/com.baidaidai.rootless_store/files/models directory</string>
+
+    <!-- Assistant Setup: Welcome Page -->
+    <string name="assistant_setup_welcome_title">Welcome to your smart assistant</string>
+    <string name="assistant_setup_welcome_description">Turn your ideas into Shell commands and confirm them before execution</string>
+
+    <!-- Assistant Setup: Model Page -->
+    <string name="assistant_setup_model_importing_title">Importing model</string>
+    <string name="assistant_setup_model_failed_title">Model import failed</string>
+    <string name="assistant_setup_model_ready_title">Model format check passed</string>
+    <string name="assistant_setup_model_select_title">Select a local model</string>
+    <string name="assistant_setup_model_importing_description">Importing and checking the model file, please wait</string>
+    <string name="assistant_setup_model_failed_description">The file could not be imported or has an invalid format; please select it again</string>
+    <string name="assistant_setup_model_ready_description">File header check passed; loading will be checked on first use</string>
+    <string name="assistant_setup_model_select_description">Select a LiteRT LM model file; its format will be checked during import</string>
+
+    <!-- Assistant Setup: Summary Page -->
+    <string name="assistant_setup_summary_title">Before you start</string>
+    <string name="assistant_setup_summary_description">Learn about the assistant and its limitations</string>
+    <string name="assistant_setup_summary_generate_title">Generate Shell commands</string>
+    <string name="assistant_setup_summary_generate_description">The assistant generates Shell commands from your descriptions</string>
+    <string name="assistant_setup_summary_accuracy_title">Results are not guaranteed to be correct</string>
+    <string name="assistant_setup_summary_accuracy_description">The model can make mistakes; review the code carefully</string>
+    <string name="assistant_setup_summary_local_title">Using an on-device model</string>
+    <string name="assistant_setup_summary_local_description">The model runs on your device; cloud support is planned</string>
+
+    <!-- Assistant Setup: Navigation -->
+    <string name="assistant_setup_top_bar_back_description">Back</string>
+    <string name="assistant_setup_bottom_bar_finish">Finish</string>
+    <string name="assistant_setup_bottom_bar_continue">Continue</string>
+    <string name="assistant_setup_bottom_bar_countdown">Continue in {seconds, plural, one {# second} other {# seconds}}</string>
+    <string name="assistant_setup_bottom_bar_importing">Importing and checking model</string>
+    <string name="assistant_setup_bottom_bar_reselect">Select model again</string>
+    <string name="assistant_setup_bottom_bar_select">Select model file</string>
+
+    <!-- Assistant Setup: Errors -->
+    <string name="assistant_setup_error_confirm">OK</string>
+    <string name="assistant_setup_error_import_description">Could not read or import the model file; select it again</string>
+    <string name="assistant_setup_error_read_cause">Failed to read file</string>
+    <string name="assistant_setup_error_save_title">Could not complete setup</string>
+    <string name="assistant_setup_error_save_description">Could not save setup status; please try again</string>
+    <string name="shell_screen_assistant_error_open_title">Could not open assistant</string>
+    <string name="shell_screen_assistant_error_open_description">Could not read setup status or open the setup screen; please try again</string>
+
+    <!-- Process Manager: Screen -->
+    <string name="process_manager_top_app_bar_title">Process</string>
+    <string name="process_manager_search_placeholder">Process name or PID</string>
+    <string name="process_manager_no_matches">No matching processes</string>
+    <string name="process_manager_unknown_label">Unknown</string>
+
+    <!-- Process Manager: Filter -->
+    <string name="process_manager_filter_description">Filter processes</string>
+    <string name="process_manager_filter_all">All processes</string>
+    <string name="process_manager_filter_android">Android apps</string>
+    <string name="process_manager_filter_linux">Linux processes</string>
+
+    <!-- Process Manager: Sort -->
+    <string name="process_manager_sort_description">Sort processes</string>
+    <string name="process_manager_sort_default">Default order</string>
+    <string name="process_manager_sort_pid_ascending">PID: low to high</string>
+    <string name="process_manager_sort_pid_descending">PID: high to low</string>
+    <string name="process_manager_sort_name_ascending">Name: A to Z</string>
+    <string name="process_manager_sort_name_descending">Name: Z to A</string>
 
     <!-- Plugin Screen: Top App Bar -->
     <string name="plugin_screen_top_app_bar_title">Plugin</string>

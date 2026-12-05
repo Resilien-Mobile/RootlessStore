@@ -1,5 +1,9 @@
 package com.baidaidai.rootless_store.ui.layout.assistantSetup
 
+import androidx.compose.ui.res.stringResource
+import com.baidaidai.rootless_store.ui.R
+import com.baidaidai.rootless_store.core.i18n.icuString
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.ContentTransform
@@ -126,13 +130,13 @@ fun AssistantSetupActivityLayout(
 
     // Bottom Bar State
     val assistantSetupButtonText = when {
-        currentAssistantSetupPage == AssistantSetupSummaryKey -> "完成"
-        currentAssistantSetupPage != AssistantSetupModelKey -> "继续"
-        modelSelectionCountdownSeconds > 0 -> "${modelSelectionCountdownSeconds} 秒后可继续操作"
-        assistantSetupUiState.isImportingModel -> "正在导入并检查模型"
-        assistantSetupUiState.isModelReady -> "继续"
-        assistantSetupUiState.isModelImportFailed -> "重新选择模型"
-        else -> "选择模型文件"
+        currentAssistantSetupPage == AssistantSetupSummaryKey -> stringResource(R.string.assistant_setup_bottom_bar_finish)
+        currentAssistantSetupPage != AssistantSetupModelKey -> stringResource(R.string.assistant_setup_bottom_bar_continue)
+        modelSelectionCountdownSeconds > 0 -> icuString(R.string.assistant_setup_bottom_bar_countdown, mapOf("seconds" to modelSelectionCountdownSeconds))
+        assistantSetupUiState.isImportingModel -> stringResource(R.string.assistant_setup_bottom_bar_importing)
+        assistantSetupUiState.isModelReady -> stringResource(R.string.assistant_setup_bottom_bar_continue)
+        assistantSetupUiState.isModelImportFailed -> stringResource(R.string.assistant_setup_bottom_bar_reselect)
+        else -> stringResource(R.string.assistant_setup_bottom_bar_select)
     }
     val isAssistantSetupButtonEnabled =
         !assistantSetupUiState.isImportingModel &&

@@ -2,4 +2,17 @@
     <!-- Execute Plugin Use Case: Shizuku Permission -->
     <string name="execute_plugin_shizuku_permission_denied">Shizuku 权限已被拒绝，因此无法运行此插件。要打开 Shizuku 授予权限吗？</string>
     <string name="uninstall_plugin_shizuku_permission_required">卸载此插件需要 Shizuku 权限。请授予权限后再次尝试。</string>
+    <!-- Assistant Model Import: Errors -->
+    <string name="assistant_model_import_error_title">模型导入失败</string>
+    <string name="assistant_model_import_error_description">无法读取或导入所选模型文件</string>
+    <string name="assistant_model_import_storage_unavailable">应用外部文件目录不可用</string>
+    <string name="assistant_model_import_directory_unavailable">无法创建模型目录</string>
+    <string name="assistant_model_import_invalid_format">所选文件不是 LiteRT-LM 格式</string>
+
+    <!-- Process: Termination Errors -->
+    <string name="process_abort_shizuku_error_title">Shizuku 错误</string>
+    <string name="process_abort_shizuku_error_description">Shizuku 终止进程时发生错误</string>
+    <string name="process_abort_permission_denied_title">权限不足</string>
+    <string name="process_abort_permission_denied_description">此操作需要更高权限的环境</string>
+
 </resources>

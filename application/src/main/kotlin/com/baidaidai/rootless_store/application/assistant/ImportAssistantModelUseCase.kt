@@ -1,5 +1,9 @@
 package com.baidaidai.rootless_store.application.assistant
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.baidaidai.rootless_store.application.R
+
 import android.net.Uri
 import com.baidaidai.rootless_store.data.assistant.gateway.EngineGatewayImpl
 import com.baidaidai.rootless_store.data.fileSystem.gateway.AndroidFileSystemCreateOperatorGatewayImpl
@@ -24,6 +28,7 @@ import kotlinx.coroutines.withContext
  * @lastModified 2026-12-04
  */
 class ImportAssistantModelUseCase @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val androidFileSystemDefaultOperatorGateway: AndroidFileSystemDefaultOperatorGateway,
     private val androidFileSystemCreateOperatorGatewayImpl: AndroidFileSystemCreateOperatorGatewayImpl,
     private val androidFileSystemReadOperatorGatewayImpl: AndroidFileSystemReadOperatorGatewayImpl,
@@ -90,9 +95,9 @@ class ImportAssistantModelUseCase @Inject constructor(
 
                 Err(
                     error = AssistantError(
-                        errorMessage = "模型导入失败",
+                        errorMessage = context.getString(R.string.assistant_model_import_error_title),
                         errorCause = error.stackTraceToString(),
-                        errorCompanion = error.message ?: "无法读取或导入所选模型文件。"
+                        errorCompanion = error.message ?: context.getString(R.string.assistant_model_import_error_description)
                     )
                 )
 
@@ -112,7 +117,7 @@ class ImportAssistantModelUseCase @Inject constructor(
         val externalFilesDirectory = requireNotNull(
             androidFileSystemDefaultOperatorGateway.findExternalAppFilesDirectoryFile()
         ) {
-            "应用外部文件目录不可用。"
+            context.getString(R.string.assistant_model_import_storage_unavailable)
         }
         val modelDirectory = androidFileSystemCreateOperatorGatewayImpl.resolveChildFile(
             parentDirectory = externalFilesDirectory,
@@ -124,7 +129,7 @@ class ImportAssistantModelUseCase @Inject constructor(
                 directory = modelDirectory
             )
         ) {
-            "无法创建模型目录。"
+            context.getString(R.string.assistant_model_import_directory_unavailable)
         }
 
     }
@@ -152,7 +157,7 @@ class ImportAssistantModelUseCase @Inject constructor(
         require(
             modelFileHeader.contentEquals("LITERTLM".toByteArray(Charsets.US_ASCII))
         ) {
-            "所选文件不是 LiteRT-LM 格式。"
+            context.getString(R.string.assistant_model_import_invalid_format)
         }
 
     }

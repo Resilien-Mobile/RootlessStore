@@ -75,7 +75,7 @@ fun ProcessManagerScreen(
         ) {
 
             Text(
-                text = "No matching processes",
+                text = stringResource(R.string.process_manager_no_matches),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

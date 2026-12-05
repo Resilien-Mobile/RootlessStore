@@ -125,9 +125,9 @@ fun ShizukuAdbScreen(
             }
             item {
                 ShizukuAdbScreenActionCard(
-                    step = "步骤 2 (optional)",
-                    title = "连接到 Shizuku Process UserService",
-                    description = "启动 App 的 Process 查询能力",
+                    step = stringResource(R.string.shizuku_adb_screen_process_service_step_label),
+                    title = stringResource(R.string.shizuku_adb_screen_process_service_title),
+                    description = stringResource(R.string.shizuku_adb_screen_process_service_description),
                     isTargetActive = isProcProcessScannerActive,
                     onClick = shizukuAdbScreenViewModel::startProcProcessScannerUserService
                 )

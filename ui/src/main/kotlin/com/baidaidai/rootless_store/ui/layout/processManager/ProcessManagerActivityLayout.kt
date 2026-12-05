@@ -1,5 +1,8 @@
 package com.baidaidai.rootless_store.ui.layout.processManager
 
+import androidx.compose.ui.res.stringResource
+import com.baidaidai.rootless_store.ui.R
+
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,11 +43,13 @@ fun ProcessManagerActivityLayout(
      *
      * 依次筛选类型、匹配搜索内容并排序，不修改原列表。
      */
+    val unknownProcessName = stringResource(R.string.process_manager_unknown_label)
     val displayedProcessList = remember(
         processList,
         selectedProcessFilter,
         selectedProcessSortOrder,
-        processSearchQuery
+        processSearchQuery,
+        unknownProcessName
     ) {
 
         val filteredProcessList = when (selectedProcessFilter) {
@@ -65,7 +70,7 @@ fun ProcessManagerActivityLayout(
             filteredProcessList
         } else {
             filteredProcessList.filter { processInfo ->
-                processNameForSorting(processInfo = processInfo).contains(
+                processNameForSorting(processInfo = processInfo, unknownName = unknownProcessName).contains(
                     other = searchQuery,
                     ignoreCase = true
                 ) || processInfo.processName?.contains(
@@ -88,7 +93,7 @@ fun ProcessManagerActivityLayout(
             }
             ProcessManagerSortOrder.NameAscending -> searchedProcessList.sortedWith(
                 compareBy<ProcessInfo> { processInfo ->
-                    processNameForSorting(processInfo = processInfo).lowercase()
+                    processNameForSorting(processInfo = processInfo, unknownName = unknownProcessName).lowercase()
                 }.thenBy { processInfo ->
 
                     processInfo.pid
@@ -97,7 +102,7 @@ fun ProcessManagerActivityLayout(
             )
             ProcessManagerSortOrder.NameDescending -> searchedProcessList.sortedWith(
                 compareByDescending<ProcessInfo> { processInfo ->
-                    processNameForSorting(processInfo = processInfo).lowercase()
+                    processNameForSorting(processInfo = processInfo, unknownName = unknownProcessName).lowercase()
                 }.thenBy { processInfo ->
 
                     processInfo.pid
@@ -166,14 +171,15 @@ fun ProcessManagerActivityLayout(
  * @lastModified 2026-12-04
  */
 private fun processNameForSorting(
-    processInfo: ProcessInfo
+    processInfo: ProcessInfo,
+    unknownName: String
 ): String {
 
     return when (processInfo.processType) {
-        ProcessType.Unknown -> "Unknown"
+        ProcessType.Unknown -> unknownName
         else -> processInfo.processName
             ?: processInfo.packageName
-            ?: processInfo.processType.name
+            ?: unknownName
     }
 
 }

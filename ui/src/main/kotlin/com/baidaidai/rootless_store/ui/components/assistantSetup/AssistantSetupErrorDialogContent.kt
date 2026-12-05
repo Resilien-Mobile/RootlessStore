@@ -2,6 +2,9 @@
 
 package com.baidaidai.rootless_store.ui.components.assistantSetup
 
+import androidx.compose.ui.res.stringResource
+import com.baidaidai.rootless_store.ui.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
@@ -70,9 +73,9 @@ private fun AssistantSetupErrorDialogContentPreview() {
 
         AssistantSetupErrorDialogContent(
             assistantError = AssistantError(
-                errorMessage = "模型导入失败",
-                errorCompanion = "无法读取或导入模型文件，请重新选择。",
-                errorCause = "读取文件失败"
+                errorMessage = stringResource(R.string.assistant_setup_model_failed_title),
+                errorCompanion = stringResource(R.string.assistant_setup_error_import_description),
+                errorCause = stringResource(R.string.assistant_setup_error_read_cause)
             )
         )
 
