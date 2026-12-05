@@ -2,6 +2,9 @@
 
 package com.baidaidai.rootless_store.ui.components.assistantSetup
 
+import androidx.compose.ui.res.stringResource
+import com.baidaidai.rootless_store.ui.R
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -87,7 +90,7 @@ private fun AssistantSetupBottomBarPreview() {
     RootlessStoreTheme {
 
         AssistantSetupBottomBar(
-            buttonText = "继续",
+            buttonText = stringResource(R.string.assistant_setup_bottom_bar_continue),
             isButtonEnabled = true,
             isSaving = false,
             onClick = {}

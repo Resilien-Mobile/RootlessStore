@@ -102,9 +102,9 @@ class RootlessStoreShellScreenViewModel @Inject constructor(
         viewModelScope.launch {
             _shellError.emit(
                 value = AssistantError(
-                    errorMessage = "无法打开智能助理",
+                    errorMessage = context.getString(R.string.shell_screen_assistant_error_open_title),
                     errorCause = error.stackTraceToString(),
-                    errorCompanion = "无法读取引导状态或打开设置页面，请重试。"
+                    errorCompanion = context.getString(R.string.shell_screen_assistant_error_open_description)
                 )
             )
         }

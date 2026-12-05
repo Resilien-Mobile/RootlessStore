@@ -1,5 +1,9 @@
 package com.baidaidai.rootless_store.ui.model
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.baidaidai.rootless_store.ui.R
+
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -39,6 +43,7 @@ data class AssistantSetupUiState(
  */
 @HiltViewModel
 class AssistantSetupViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val importAssistantModelUseCase: ImportAssistantModelUseCase,
     private val setAssistantSetupCompletedUseCase: SetAssistantSetupCompletedUseCase
 ) : ViewModel() {
@@ -110,9 +115,9 @@ class AssistantSetupViewModel @Inject constructor(
                 }
                 _assistantSetupError.emit(
                     value = AssistantError(
-                        errorMessage = "无法完成设置",
+                        errorMessage = context.getString(R.string.assistant_setup_error_save_title),
                         errorCause = error.stackTraceToString(),
-                        errorCompanion = "无法保存引导状态，请重试。"
+                        errorCompanion = context.getString(R.string.assistant_setup_error_save_description)
                     )
                 )
             }

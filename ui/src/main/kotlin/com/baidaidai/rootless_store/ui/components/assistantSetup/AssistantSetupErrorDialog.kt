@@ -2,6 +2,9 @@
 
 package com.baidaidai.rootless_store.ui.components.assistantSetup
 
+import androidx.compose.ui.res.stringResource
+import com.baidaidai.rootless_store.ui.R
+
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,7 +41,7 @@ fun AssistantSetupErrorDialog(
             ) {
 
                 Text(
-                    text = "确定"
+                    text = stringResource(R.string.assistant_setup_error_confirm)
                 )
 
             }
