@@ -65,6 +65,23 @@ fun ProcessManagerScreen(
             )
         }
 
+    } else if (processList.isEmpty()) {
+
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier
+                .fillMaxSize()
+                .padding(top = contentPadding.calculateTopPadding())
+        ) {
+
+            Text(
+                text = "No matching processes",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+        }
+
     } else {
 
         LazyColumn(

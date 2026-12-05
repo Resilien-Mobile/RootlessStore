@@ -45,7 +45,8 @@
             android:exported="false" />
         <activity
             android:name=".ui.ProcessManagerActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.AssistantSetupActivity"
             android:exported="false" />
