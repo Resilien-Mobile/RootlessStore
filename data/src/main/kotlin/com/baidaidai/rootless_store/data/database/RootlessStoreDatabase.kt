@@ -20,6 +20,8 @@ import com.baidaidai.rootless_store.data.plugin.database.PluginDao
 import com.baidaidai.rootless_store.data.plugin.database.PluginEntity
 import com.baidaidai.rootless_store.data.plugin.database.PluginStatusDao
 import com.baidaidai.rootless_store.data.plugin.database.PluginStatusEntity
+import com.baidaidai.rootless_store.data.process.database.PinnedProcessDao
+import com.baidaidai.rootless_store.data.process.database.PinnedProcessEntity
 import com.baidaidai.rootless_store.data.source.database.PluginSourceDao
 import com.baidaidai.rootless_store.data.source.database.PluginSourceEntity
 
@@ -33,10 +35,11 @@ import com.baidaidai.rootless_store.data.source.database.PluginSourceEntity
         EnvironmentStatusEntity::class,
         NotificationPreferenceEntity::class,
         CodeBrickEntity::class,
-        CaCertificateEntity::class
+        CaCertificateEntity::class,
+        PinnedProcessEntity::class
         // 其它表也一起加进来
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(RoomCollectionTypeConverters::class)
@@ -50,6 +53,7 @@ abstract class RootlessStoreDatabase : RoomDatabase() {
     abstract fun notificationPreferenceDao(): NotificationPreferenceDao
     abstract fun codeBrickDao(): CodeBrickDao
     abstract fun caCertificateDao(): CaCertificateDao
+    abstract fun pinnedProcessDao(): PinnedProcessDao
 
     // 其它 DAO 也在这里暴露
 }
