@@ -33,23 +33,25 @@ fun ProcessManagerActivityLayout(
     val processList by processListFlow.collectAsState(initial = emptyList())
     val processManagerUiState by processManagerViewModel.uiState.collectAsState()
     val processError by processManagerViewModel.processError.collectAsState()
+    val pinnedProcessIdentitiesList by processManagerViewModel.pinnedProcessIdentities.collectAsState()
     var selectedProcessFilter by rememberSaveable { mutableStateOf(ProcessManagerFilter.All) }
     var selectedProcessSortOrder by rememberSaveable { mutableStateOf(ProcessManagerSortOrder.Default) }
     var processSearchQuery by rememberSaveable { mutableStateOf("") }
 
-    // Filter, Search and Sort
+    // Filter, Search, Sort and Pin
     /**
-     * 根据进程列表、筛选、搜索和排序状态更新显示列表。
+     * 根据进程列表、筛选、搜索、排序及置顶状态更新显示列表。
      *
-     * 依次筛选类型、匹配搜索内容并排序，不修改原列表。
+     * 依次筛选类型、匹配搜索内容、排序并将置顶进程排列在最前，不修改原列表。
      */
     val unknownProcessName = stringResource(R.string.process_manager_unknown_label)
-    val displayedProcessList = remember(
+    val displayedProcessLists = remember(
         processList,
         selectedProcessFilter,
         selectedProcessSortOrder,
         processSearchQuery,
-        unknownProcessName
+        unknownProcessName,
+        pinnedProcessIdentitiesList
     ) {
 
         val filteredProcessList = when (selectedProcessFilter) {
@@ -83,7 +85,7 @@ fun ProcessManagerActivityLayout(
             }
         }
 
-        when (selectedProcessSortOrder) {
+        val sortedProcessList = when (selectedProcessSortOrder) {
             ProcessManagerSortOrder.Default -> searchedProcessList
             ProcessManagerSortOrder.PidAscending -> searchedProcessList.sortedBy { processInfo ->
                 processInfo.pid
@@ -110,6 +112,23 @@ fun ProcessManagerActivityLayout(
                 }
             )
         }
+
+
+        val pinnedProcessList = sortedProcessList.filter { processInfo ->
+
+            processInfo.processIdentity in pinnedProcessIdentitiesList
+
+        }
+        val unpinnedProcessList = sortedProcessList.filterNot { processInfo ->
+
+            processInfo.processIdentity in pinnedProcessIdentitiesList
+
+        }
+
+        ProcessManagerDisplayLists(
+            pinnedProcessList = pinnedProcessList,
+            unpinnedProcessList = unpinnedProcessList
+        )
 
     }
 
@@ -147,10 +166,12 @@ fun ProcessManagerActivityLayout(
     ) { contentPadding ->
 
         ProcessManagerScreen(
-            processList = displayedProcessList,
+            pinnedProcessList = displayedProcessLists.pinnedProcessList,
+            unpinnedProcessList = displayedProcessLists.unpinnedProcessList,
             uiState = processManagerUiState,
             contentPadding = contentPadding,
-            onKillProcess = processManagerViewModel::killProcess
+            onKillProcess = processManagerViewModel::killProcess,
+            onSetProcessPinned = processManagerViewModel::syncProcessPinned
         )
 
     }
@@ -163,6 +184,17 @@ fun ProcessManagerActivityLayout(
     }
 
 }
+
+/**
+ * 分别保存经过筛选的置顶进程和未置顶进程。
+ *
+ * @since 2026-12-05
+ * @lastModified 2026-12-05
+ */
+private data class ProcessManagerDisplayLists(
+    val pinnedProcessList: List<ProcessInfo>,
+    val unpinnedProcessList: List<ProcessInfo>
+)
 
 /**
  * 获取与进程列表展示内容一致的名称，用于名称排序。
