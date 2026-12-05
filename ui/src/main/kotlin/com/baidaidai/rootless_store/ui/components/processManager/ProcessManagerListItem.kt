@@ -5,17 +5,22 @@ import android.widget.Toast
 import androidx.collection.intListOf
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MenuAnchorPosition
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +28,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,9 +69,11 @@ private enum class ProcessCopyOption(
  * @since 2026-12-05
  * @lastModified 2026-12-05
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ProcessManagerListItem(
     processInfo: ProcessInfo,
+    isPinned: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -113,22 +122,41 @@ fun ProcessManagerListItem(
             },
             leadingContent = {
                 val appIconBitmap = packageIconBitmap.value
-                if (appIconBitmap != null) {
-                    Image(
-                        bitmap = appIconBitmap.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
+                val processIconShape = if (isPinned) {
+                    MaterialShapes.VerySunny.toShape()
                 } else {
-                    Icon(
-                        painter = painterResource(leadingIconResource),
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    CircleShape
+                }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(size = 40.dp)
+                        .clip(shape = processIconShape)
+                        .background(color = MaterialTheme.colorScheme.secondaryContainer)
+                ) {
+
+                    if (appIconBitmap != null) {
+                        Image(
+                            bitmap = appIconBitmap.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.size(size = 24.dp)
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(leadingIconResource),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(size = 24.dp)
+                        )
+                    }
+
                 }
             },
             trailingContent = {
-                Text(processInfo.pid.toString())
+
+                Text(
+                    text = processInfo.pid.toString()
+                )
 
             },
             colors = getListItemColors(),

@@ -8,5 +8,6 @@ data class ProcCmdlineDto(
     val pid: Int,
     val processName: String?,
     val packageName: String?,
-    val processType: ProcessTypeDto
+    val processType: ProcessTypeDto,
+    val processIdentity: String? = null
 ) : Parcelable

@@ -4,7 +4,8 @@ data class ProcessInfo(
     val pid: Int,
     val processName: String?,
     val packageName: String?,
-    val processType: ProcessType
+    val processType: ProcessType,
+    val processIdentity: String? = null
 )
 
 enum class ProcessType {

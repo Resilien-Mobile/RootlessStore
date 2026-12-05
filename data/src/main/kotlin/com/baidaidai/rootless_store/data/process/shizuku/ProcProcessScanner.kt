@@ -36,13 +36,20 @@ class ProcProcessScanner @Keep constructor(
             .toSortedMap()
             .map { (processId, cmdline) ->
 
+                val processIdentity = cmdline.takeIf { processCommand ->
+
+                    processCommand.isNotBlank()
+
+                }
+
                 if (cmdline.startsWith(prefix = "/")) {
 
                     ProcCmdlineDto(
                         pid = processId,
                         processName = cmdline,
                         packageName = null,
-                        processType = ProcessTypeDto.LinuxProcess
+                        processType = ProcessTypeDto.LinuxProcess,
+                        processIdentity = processIdentity
                     )
 
                 } else {
@@ -51,7 +58,8 @@ class ProcProcessScanner @Keep constructor(
                         pid = processId,
                         processName = cmdline,
                         packageName = null,
-                        processType = ProcessTypeDto.Unknown
+                        processType = ProcessTypeDto.Unknown,
+                        processIdentity = processIdentity
                     )
 
                 }
