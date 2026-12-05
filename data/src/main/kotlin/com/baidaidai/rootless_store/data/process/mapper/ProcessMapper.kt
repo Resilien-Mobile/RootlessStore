@@ -21,7 +21,8 @@ object ProcessMapper {
             pid = pid,
             processName = processName,
             packageName = packageName,
-            processType = processType
+            processType = processType,
+            processIdentity = processIdentity
         )
 
     }
