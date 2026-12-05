@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -384,9 +385,9 @@ private fun ProcessManagerSwipeableItem(
                 if (isPinDirection) {
 
                     Icon(
-                        painter = painterResource(R.drawable.material_symbols_check),
+                        painter = painterResource(R.drawable.material_symbols_star),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(start = 16.dp)
                     )
 
