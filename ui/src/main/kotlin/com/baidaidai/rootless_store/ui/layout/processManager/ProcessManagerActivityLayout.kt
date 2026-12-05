@@ -32,17 +32,19 @@ fun ProcessManagerActivityLayout(
     val processError by processManagerViewModel.processError.collectAsState()
     var selectedProcessFilter by rememberSaveable { mutableStateOf(ProcessManagerFilter.All) }
     var selectedProcessSortOrder by rememberSaveable { mutableStateOf(ProcessManagerSortOrder.Default) }
+    var processSearchQuery by rememberSaveable { mutableStateOf("") }
 
-    // Filter and Sort
+    // Filter, Search and Sort
     /**
-     * 根据三个param进行update状态
+     * 根据进程列表、筛选、搜索和排序状态更新显示列表。
      *
-     * 先filter再sort，全程不进行cache，直接劫持原list进行操作
+     * 依次筛选类型、匹配搜索内容并排序，不修改原列表。
      */
     val displayedProcessList = remember(
-        key1 = processList,
-        key2 = selectedProcessFilter,
-        key3 = selectedProcessSortOrder
+        processList,
+        selectedProcessFilter,
+        selectedProcessSortOrder,
+        processSearchQuery
     ) {
 
         val filteredProcessList = when (selectedProcessFilter) {
@@ -58,15 +60,33 @@ fun ProcessManagerActivityLayout(
             }
         }
 
+        val searchQuery = processSearchQuery.trim()
+        val searchedProcessList = if (searchQuery.isEmpty()) {
+            filteredProcessList
+        } else {
+            filteredProcessList.filter { processInfo ->
+                processNameForSorting(processInfo = processInfo).contains(
+                    other = searchQuery,
+                    ignoreCase = true
+                ) || processInfo.processName?.contains(
+                    other = searchQuery,
+                    ignoreCase = true
+                ) == true || processInfo.packageName?.contains(
+                    other = searchQuery,
+                    ignoreCase = true
+                ) == true || processInfo.pid.toString().contains(other = searchQuery)
+            }
+        }
+
         when (selectedProcessSortOrder) {
-            ProcessManagerSortOrder.Default -> filteredProcessList
-            ProcessManagerSortOrder.PidAscending -> filteredProcessList.sortedBy { processInfo ->
+            ProcessManagerSortOrder.Default -> searchedProcessList
+            ProcessManagerSortOrder.PidAscending -> searchedProcessList.sortedBy { processInfo ->
                 processInfo.pid
             }
-            ProcessManagerSortOrder.PidDescending -> filteredProcessList.sortedByDescending { processInfo ->
+            ProcessManagerSortOrder.PidDescending -> searchedProcessList.sortedByDescending { processInfo ->
                 processInfo.pid
             }
-            ProcessManagerSortOrder.NameAscending -> filteredProcessList.sortedWith(
+            ProcessManagerSortOrder.NameAscending -> searchedProcessList.sortedWith(
                 compareBy<ProcessInfo> { processInfo ->
                     processNameForSorting(processInfo = processInfo).lowercase()
                 }.thenBy { processInfo ->
@@ -75,7 +95,7 @@ fun ProcessManagerActivityLayout(
 
                 }
             )
-            ProcessManagerSortOrder.NameDescending -> filteredProcessList.sortedWith(
+            ProcessManagerSortOrder.NameDescending -> searchedProcessList.sortedWith(
                 compareByDescending<ProcessInfo> { processInfo ->
                     processNameForSorting(processInfo = processInfo).lowercase()
                 }.thenBy { processInfo ->
@@ -102,6 +122,18 @@ fun ProcessManagerActivityLayout(
                 onSortOrderSelected = { processSortOrder ->
 
                     selectedProcessSortOrder = processSortOrder
+
+                }
+            )
+
+        },
+        bottomBar = {
+
+            ProcessManagerNecessaryComponents.ProcessManagerSearchBottomBar(
+                searchQuery = processSearchQuery,
+                onSearchQueryChanged = { searchQuery ->
+
+                    processSearchQuery = searchQuery
 
                 }
             )
