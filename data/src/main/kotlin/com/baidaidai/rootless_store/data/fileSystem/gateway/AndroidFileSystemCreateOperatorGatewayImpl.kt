@@ -1,5 +1,7 @@
 package com.baidaidai.rootless_store.data.fileSystem.gateway
 
+import com.baidaidai.rootless_store.data.R
+
 import android.content.Context
 import android.net.Uri
 import com.baidaidai.rootless_store.domain.fileSystem.gateway.AndroidFileSystemCreateOperatorGateway
@@ -80,7 +82,7 @@ class AndroidFileSystemCreateOperatorGatewayImpl @Inject constructor(
         val originInputStream = requireNotNull(
             context.contentResolver.openInputStream(originFileUri)
         ) {
-            "无法读取所选文件。"
+            context.getString(R.string.file_system_read_selected_file_failed)
         }
 
         originInputStream.use { inputStream ->

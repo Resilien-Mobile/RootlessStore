@@ -1,5 +1,9 @@
 package com.baidaidai.rootless_store.data.process.gateway
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.baidaidai.rootless_store.data.R
+
 import IProcProcessScannerCallback
 import IProcProcessScanner
 import com.baidaidai.rootless_store.data.process.mapper.ProcessMapper.toProcessInfo
@@ -33,6 +37,7 @@ import kotlin.coroutines.resume
 
 @Singleton
 class ProcessGatewayImpl @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val shizukuPermissionGatewayImpl: ShizukuPermissionGatewayImpl,
     private val shizukuUserServiceGatewayImpl: ShizukuUserServiceGatewayImpl,
     private val procProcessScannerUserServiceGatewayImpl: ProcProcessScannerUserServiceGatewayImpl,
@@ -100,9 +105,9 @@ class ProcessGatewayImpl @Inject constructor(
                 if (!shizukuPermissionGatewayImpl.canUseShizuku()) {
                     return@runCatching Err(
                         ProcessError(
-                            errorMessage = "Shizuku Error",
-                            errorCause = "The Shizuku is unavailable.",
-                            errorCompanion = "Start Shizuku before terminating a process."
+                            errorMessage = context.getString(R.string.process_gateway_shizuku_error_title),
+                            errorCause = context.getString(R.string.process_gateway_shizuku_unavailable_cause),
+                            errorCompanion = context.getString(R.string.process_gateway_start_shizuku_to_terminate)
                         )
                     )
                 }
@@ -115,9 +120,9 @@ class ProcessGatewayImpl @Inject constructor(
                     .findShizukuUserService()
                     ?: return@runCatching Err(
                         ProcessError(
-                            errorMessage = "Shizuku Error",
-                            errorCause = "The Shizuku User Service is not connected.",
-                            errorCompanion = "Rootless Store could not reach the Shizuku shell service."
+                            errorMessage = context.getString(R.string.process_gateway_shizuku_error_title),
+                            errorCause = context.getString(R.string.process_gateway_user_service_disconnected_cause),
+                            errorCompanion = context.getString(R.string.process_gateway_shell_service_unreachable)
                         )
                     )
 
@@ -127,9 +132,9 @@ class ProcessGatewayImpl @Inject constructor(
 
                 Err(
                     ProcessError(
-                        errorMessage = "Shizuku Error",
+                        errorMessage = context.getString(R.string.process_gateway_shizuku_error_title),
                         errorCause = throwable.stackTraceToString(),
-                        errorCompanion = "Shizuku failed while terminating this process."
+                        errorCompanion = context.getString(R.string.process_gateway_termination_failed)
                     )
                 )
 
@@ -155,8 +160,8 @@ class ProcessGatewayImpl @Inject constructor(
                 releaseProcProcessScanner()
                 return Err(
                     error = ProcessError(
-                        errorMessage = "Shizuku Error",
-                        errorCompanion = "Start Shizuku and grant permission before viewing processes."
+                        errorMessage = context.getString(R.string.process_gateway_shizuku_error_title),
+                        errorCompanion = context.getString(R.string.process_gateway_permission_required)
                     )
                 )
             }
@@ -170,8 +175,8 @@ class ProcessGatewayImpl @Inject constructor(
                     releaseProcProcessScanner()
                     return Err(
                         error = ProcessError(
-                            errorMessage = "Process service unavailable",
-                            errorCompanion = "Activate the process service in the Shizuku screen before viewing processes."
+                            errorMessage = context.getString(R.string.process_gateway_service_unavailable_title),
+                            errorCompanion = context.getString(R.string.process_gateway_activate_service)
                         )
                     )
                 }
@@ -187,9 +192,9 @@ class ProcessGatewayImpl @Inject constructor(
 
             Err(
                 error = ProcessError(
-                    errorMessage = "Shizuku Error",
+                    errorMessage = context.getString(R.string.process_gateway_shizuku_error_title),
                     errorCause = error.stackTraceToString(),
-                    errorCompanion = "Shizuku failed while preparing the process scanner."
+                    errorCompanion = context.getString(R.string.process_gateway_prepare_failed)
                 )
             )
 
@@ -223,9 +228,9 @@ class ProcessGatewayImpl @Inject constructor(
 
             Err(
                 ProcessError(
-                    errorMessage = "Shizuku Error",
+                    errorMessage = context.getString(R.string.process_gateway_shizuku_error_title),
                     errorCause = throwable.stackTraceToString(),
-                    errorCompanion = "Shizuku failed while reading the process list."
+                    errorCompanion = context.getString(R.string.process_gateway_read_failed)
                 )
             )
 
