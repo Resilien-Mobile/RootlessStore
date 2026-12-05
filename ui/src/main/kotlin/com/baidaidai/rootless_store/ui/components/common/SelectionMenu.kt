@@ -6,6 +6,7 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MenuAnchorPosition
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
  * @param onItemSelected 用户点击选项时调用；实际业务状态和关闭行为由调用方处理。
  * @param offset 菜单相对于入口锚点的偏移，默认不偏移。
  * @param itemText 将选项转换为显示文字，默认使用选项的 `toString()`。
+ * @param anchorPosition 菜单的定位方式，默认优先显示在锚点下方；自定义定位需自行处理偏移。
  *
  * @since 2026-12-04
  * @lastModified 2026-12-05
@@ -73,7 +75,8 @@ fun <T> SelectionMenu(
     onDismissRequest: () -> Unit = {},
     onItemSelected: (T) -> Unit = {},
     offset: DpOffset = DpOffset.Zero,
-    itemText: (T) -> String = { it.toString() }
+    itemText: (T) -> String = { it.toString() },
+    anchorPosition: MenuAnchorPosition = MenuAnchorPosition.Below
 ) {
 
     var selectedItemIndex by rememberSaveable(itemList) { mutableIntStateOf(0) }
@@ -94,7 +97,8 @@ fun <T> SelectionMenu(
 
         },
         offset = offset,
-        itemText = itemText
+        itemText = itemText,
+        anchorPosition = anchorPosition
     )
 
 }
@@ -113,6 +117,7 @@ fun <T> SelectionMenu(
  * @param onItemSelected 用户点击选项时调用，由调用方处理状态和关闭行为。
  * @param offset 菜单相对于入口锚点的偏移，默认不偏移。
  * @param itemText 将选项转换为显示文字，默认使用选项的 `toString()`。
+ * @param anchorPosition 菜单的定位方式，默认优先显示在锚点下方；自定义定位需自行处理偏移。
  * @since 2026-12-05
  * @lastModified 2026-12-05
  */
@@ -124,7 +129,8 @@ fun <T> SelectionMenu(
     onDismissRequest: () -> Unit = {},
     onItemSelected: (T) -> Unit = {},
     offset: DpOffset = DpOffset.Zero,
-    itemText: (T) -> String = { it.toString() }
+    itemText: (T) -> String = { it.toString() },
+    anchorPosition: MenuAnchorPosition = MenuAnchorPosition.Below
 ) {
 
     SelectionMenuContent(
@@ -142,7 +148,8 @@ fun <T> SelectionMenu(
 
         },
         offset = offset,
-        itemText = itemText
+        itemText = itemText,
+        anchorPosition = anchorPosition
     )
 
 }
@@ -161,13 +168,17 @@ private fun <T> SelectionMenuContent(
     isItemSelected: (Int, T) -> Boolean,
     onItemSelected: (Int, T) -> Unit,
     offset: DpOffset,
-    itemText: (T) -> String
+    itemText: (T) -> String,
+    anchorPosition: MenuAnchorPosition
 ) {
 
     DropdownMenuPopup(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        offset = offset
+        popupPositionProvider = MenuDefaults.rememberDropdownMenuPopupPositionProvider(
+            dropdownMenuAnchorPosition = anchorPosition,
+            offset = offset
+        )
     ) {
 
         DropdownMenuGroup(
