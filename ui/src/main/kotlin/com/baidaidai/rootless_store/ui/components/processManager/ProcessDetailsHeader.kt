@@ -15,7 +15,9 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,7 +68,17 @@ fun ProcessDetailsHeader(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(size = 80.dp)
-                .clip(shape = CircleShape)
+                .clip(
+                    shape = if (isPinned) {
+
+                        MaterialShapes.VerySunny.toShape()
+
+                    } else {
+
+                        CircleShape
+
+                    }
+                )
                 .background(color = MaterialTheme.colorScheme.secondaryContainer)
         ) {
 
@@ -198,6 +210,28 @@ private fun ProcessDetailsHeaderPreview() {
             processType = ProcessType.LinuxProcess,
             applicationIcon = null,
             isPinned = false,
+            isRunEnabled = false,
+            onPin = {},
+            onRun = {},
+            onKill = {}
+        )
+
+    }
+
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@PreviewLightDark
+@Composable
+private fun PinnedProcessDetailsHeaderPreview() {
+
+    RootlessStoreTheme {
+
+        ProcessDetailsHeader(
+            displayName = "Example process",
+            processType = ProcessType.LinuxProcess,
+            applicationIcon = null,
+            isPinned = true,
             isRunEnabled = false,
             onPin = {},
             onRun = {},
