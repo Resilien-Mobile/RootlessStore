@@ -35,5 +35,10 @@
     <string name="process_gateway_activate_service">Activate the process service in the Shizuku screen before viewing processes</string>
     <string name="process_gateway_prepare_failed">Shizuku failed while preparing the process scanner</string>
     <string name="process_gateway_read_failed">Shizuku failed while reading the process list</string>
+    <string name="process_gateway_details_unavailable_title">Process unavailable</string>
+    <string name="process_gateway_details_process_exited">The process may have exited or changed. Return to the process list and try again.</string>
+    <string name="process_gateway_details_read_failed">Shizuku could not read the process details.</string>
+    <string name="process_gateway_unknown_name">Unknown</string>
+    <string name="process_gateway_user_unavailable">Unavailable</string>
 
 </resources>

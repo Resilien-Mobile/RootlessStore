@@ -33,5 +33,10 @@
     <string name="process_gateway_activate_service">查看處理程序前請在 Shizuku 頁面啟用處理程序服務</string>
     <string name="process_gateway_prepare_failed">Shizuku 準備處理程序掃描器時發生錯誤</string>
     <string name="process_gateway_read_failed">Shizuku 讀取處理程序清單時發生錯誤</string>
+    <string name="process_gateway_details_unavailable_title">處理程序無法使用</string>
+    <string name="process_gateway_details_process_exited">處理程序可能已結束或變更，請返回清單重試。</string>
+    <string name="process_gateway_details_read_failed">Shizuku 無法讀取處理程序詳情。</string>
+    <string name="process_gateway_unknown_name">未知</string>
+    <string name="process_gateway_user_unavailable">無法取得</string>
 
 </resources>

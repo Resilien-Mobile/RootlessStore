@@ -142,6 +142,25 @@
     <string name="process_manager_search_placeholder">處理程序名稱或 PID</string>
     <string name="process_manager_no_matches">沒有符合的處理程序</string>
     <string name="process_manager_unknown_label">未知</string>
+    <string name="process_details_title">處理程序詳情</string>
+    <string name="process_details_back">返回</string>
+    <string name="process_details_name">處理程序名稱</string>
+    <string name="process_details_pid">PID</string>
+    <string name="process_details_package">套件名稱</string>
+    <string name="process_details_command">指令</string>
+    <string name="process_details_user">使用者</string>
+    <string name="process_details_running_time">運行時間</string>
+    <string name="process_details_start_time">啟動時間</string>
+    <string name="process_details_parent">父處理程序</string>
+    <string name="process_details_parent_placeholder">稍後提供</string>
+    <string name="process_details_unavailable">無法取得</string>
+    <string name="process_details_unsupported">目前的處理程序不受支援</string>
+    <string name="process_details_app_info">應用程式資訊</string>
+    <string name="process_details_pin">加上星號</string>
+    <string name="process_details_unpin">移除星號</string>
+    <string name="process_details_run">嘗試執行</string>
+    <string name="process_details_kill">終止處理程序</string>
+    <string name="process_details_launch_failed">無法開啟此應用程式。</string>
 
     <!-- Process Manager: Filter -->
     <string name="process_manager_filter_description">篩選處理程序</string>

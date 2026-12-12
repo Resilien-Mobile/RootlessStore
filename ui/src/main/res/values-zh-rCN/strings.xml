@@ -142,6 +142,25 @@
     <string name="process_manager_search_placeholder">进程名称或 PID</string>
     <string name="process_manager_no_matches">没有匹配的进程</string>
     <string name="process_manager_unknown_label">未知</string>
+    <string name="process_details_title">进程详情</string>
+    <string name="process_details_back">返回</string>
+    <string name="process_details_name">进程名称</string>
+    <string name="process_details_pid">PID</string>
+    <string name="process_details_package">包名</string>
+    <string name="process_details_command">命令</string>
+    <string name="process_details_user">用户</string>
+    <string name="process_details_running_time">运行时长</string>
+    <string name="process_details_start_time">启动时间</string>
+    <string name="process_details_parent">父进程</string>
+    <string name="process_details_parent_placeholder">稍后提供</string>
+    <string name="process_details_unavailable">不可用</string>
+    <string name="process_details_unsupported">当前进程不受支持</string>
+    <string name="process_details_app_info">应用信息</string>
+    <string name="process_details_pin">设为星标</string>
+    <string name="process_details_unpin">取消星标</string>
+    <string name="process_details_run">尝试运行</string>
+    <string name="process_details_kill">杀死进程</string>
+    <string name="process_details_launch_failed">无法打开此应用。</string>
 
     <!-- Process Manager: Filter -->
     <string name="process_manager_filter_description">筛选进程</string>

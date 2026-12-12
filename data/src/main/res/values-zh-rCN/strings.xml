@@ -33,5 +33,10 @@
     <string name="process_gateway_activate_service">查看进程前请在 Shizuku 页面启用进程服务</string>
     <string name="process_gateway_prepare_failed">Shizuku 准备进程扫描器时发生错误</string>
     <string name="process_gateway_read_failed">Shizuku 读取进程列表时发生错误</string>
+    <string name="process_gateway_details_unavailable_title">进程不可用</string>
+    <string name="process_gateway_details_process_exited">进程可能已退出或发生变化，请返回进程列表重试。</string>
+    <string name="process_gateway_details_read_failed">Shizuku 无法读取进程详情。</string>
+    <string name="process_gateway_unknown_name">未知</string>
+    <string name="process_gateway_user_unavailable">不可用</string>
 
 </resources>
