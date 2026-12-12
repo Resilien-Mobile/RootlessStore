@@ -1,10 +1,14 @@
 package com.baidaidai.rootless_store.data.process.shizuku
 
 import android.content.Context
+import android.os.SystemClock
+import android.system.Os
+import android.system.OsConstants
 import androidx.annotation.Keep
 import IProcProcessScanner
 import IProcProcessScannerCallback
 import com.baidaidai.rootless_store.data.process.shizuku.dto.ProcCmdlineDto
+import com.baidaidai.rootless_store.data.process.shizuku.dto.ProcProcessDetailsDto
 import com.baidaidai.rootless_store.data.process.shizuku.dto.ProcessTypeDto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +90,115 @@ class ProcProcessScanner @Keep constructor(
             )
 
         }
+
+    }
+
+    /**
+     * 按需读取进程命令、用户及启动时间，无法读取的字段保留为空。
+     *
+     * @since 2026-12-06
+     * @lastModified 2026-12-06
+     */
+    override fun findProcessDetails(
+        processPid: Int
+    ): ProcProcessDetailsDto? {
+
+        val processDirectory = File("/proc", processPid.toString())
+        if (!processDirectory.isDirectory) {
+            return null
+        }
+
+        // 读取命令和进程所属用户。
+        val command = runCatching {
+
+            File(processDirectory, "cmdline")
+                .readText()
+                .trimEnd(chars = charArrayOf('\u0000'))
+                .replace(oldChar = '\u0000', newChar = ' ')
+                .takeIf { processCommand -> processCommand.isNotBlank() }
+
+        }.getOrNull()
+        val userId = runCatching {
+
+            File(processDirectory, "status")
+                .useLines { statusLines ->
+
+                    statusLines
+                        .firstOrNull { statusLine -> statusLine.startsWith(prefix = "Uid:") }
+                        ?.substringAfter(delimiter = ':')
+                        ?.trim()
+                        ?.split(regex = Regex("\\s+"))
+                        ?.firstOrNull()
+                        ?.toIntOrNull()
+
+                }
+
+        }.getOrNull()
+        val userName = userId?.let { processUserId ->
+
+            runCatching {
+
+                val userNameProcess = ProcessBuilder(
+                    "/system/bin/id",
+                    "-nu",
+                    processUserId.toString()
+                )
+                    .redirectErrorStream(true)
+                    .start()
+                val userNameOutput = userNameProcess.inputStream.bufferedReader().use { reader ->
+
+                    reader.readText().trim()
+
+                }
+                if (userNameProcess.waitFor() == 0) {
+                    userNameOutput.takeIf { name -> name.isNotBlank() }
+                } else {
+                    null
+                }
+
+            }.getOrNull()
+
+        }
+
+        // stat 的第 22 项是启动时刻，以系统时钟节拍表示。
+        val processStartTicks = runCatching {
+
+            File(processDirectory, "stat")
+                .readText()
+                .substringAfterLast(delimiter = ')')
+                .trim()
+                .split(regex = Regex("\\s+"))
+                .getOrNull(index = 19)
+                ?.toLongOrNull()
+
+        }.getOrNull()
+        val clockTicksPerSecond = runCatching {
+
+            Os.sysconf(OsConstants._SC_CLK_TCK)
+
+        }.getOrNull()?.takeIf { clockTicks -> clockTicks > 0 }
+        val elapsedRealtimeMillis = SystemClock.elapsedRealtime()
+        val processStartElapsedMillis = if (processStartTicks != null && clockTicksPerSecond != null) {
+            processStartTicks * 1_000L / clockTicksPerSecond
+        } else {
+            null
+        }
+        val runningTimeMillis = processStartElapsedMillis
+            ?.let { startElapsedMillis -> elapsedRealtimeMillis - startElapsedMillis }
+            ?.takeIf { runningTime -> runningTime >= 0 }
+        val startTimeMillis = runningTimeMillis?.let { runningTime ->
+
+            System.currentTimeMillis() - runningTime
+
+        }
+
+        return ProcProcessDetailsDto(
+            command = command,
+            userName = userName,
+            userId = userId,
+            runningTimeMillis = runningTimeMillis,
+            startTimeMillis = startTimeMillis
+        )
 
     }
 
