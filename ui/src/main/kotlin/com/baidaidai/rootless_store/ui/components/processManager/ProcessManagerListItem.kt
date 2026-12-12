@@ -90,7 +90,8 @@ fun ProcessManagerListItem(
     val unknownProcessLabel = stringResource(id = R.string.process_manager_unknown_label)
     val displayedProcessName = when (processInfo.processType) {
         ProcessType.Unknown -> unknownProcessLabel
-        else -> processInfo.processName ?: processInfo.packageName ?: unknownProcessLabel
+        ProcessType.AndroidPackage -> processInfo.packageName ?: processInfo.processCmdLine ?: unknownProcessLabel
+        ProcessType.LinuxProcess -> processInfo.processCmdLine ?: processInfo.packageName ?: unknownProcessLabel
     }
 
     val packageName = processInfo.packageName?.takeIf {
@@ -223,7 +224,7 @@ fun ProcessManagerListItem(
 
                     val processNameForCopy =
                         when (processInfo.processType) {
-                            ProcessType.Unknown -> processInfo.processName
+                            ProcessType.Unknown -> processInfo.processCmdLine
                             else -> displayedProcessName
                         }
                     val clipboardText = when (processCopyOption) {
@@ -327,9 +328,9 @@ private fun ProcessManagerListItemPreview() {
         ProcessManagerListItem(
             processInfo = ProcessInfo(
                 pid = 1234,
-                processName = "/system/bin/sh",
                 packageName = null,
-                processType = ProcessType.LinuxProcess
+                processType = ProcessType.LinuxProcess,
+                processCmdLine = "/system/bin/sh"
             )
         )
 

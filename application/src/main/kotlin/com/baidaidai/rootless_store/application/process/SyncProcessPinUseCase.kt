@@ -11,14 +11,14 @@ import javax.inject.Inject
  * 根据目标状态同步进程的置顶记录。
  *
  * @since 2026-12-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-12
  */
 class SyncProcessPinUseCase @Inject constructor(
     private val processPinRepository: ProcessPinRepository
 ) {
 
     suspend operator fun invoke(
-        processIdentity: String,
+        processCmdLine: String,
         isPinned: Boolean
     ): Result<Unit, ProcessError> {
 
@@ -27,13 +27,13 @@ class SyncProcessPinUseCase @Inject constructor(
             if (isPinned) {
 
                 processPinRepository.addPinnedProcess(
-                    processIdentity = processIdentity
+                    processCmdLine = processCmdLine
                 )
 
             } else {
 
                 processPinRepository.deletePinnedProcess(
-                    processIdentity = processIdentity
+                    processCmdLine = processCmdLine
                 )
 
             }

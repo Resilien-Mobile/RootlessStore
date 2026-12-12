@@ -17,8 +17,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.baidaidai.rootless_store.domain.process.model.AndroidProcessDetails
+import com.baidaidai.rootless_store.domain.process.model.LinuxProcessDetails
 import com.baidaidai.rootless_store.domain.process.model.ProcessDetails
-import com.baidaidai.rootless_store.domain.process.model.ProcessType
 import com.baidaidai.rootless_store.ui.R
 import com.baidaidai.rootless_store.ui.components.common.HorizontalSpacer
 import com.baidaidai.rootless_store.ui.theme.RootlessStoreTheme
@@ -36,7 +37,7 @@ private data class ProcessDetailsRow(
  * 展示进程详情及可选的系统应用信息入口。
  *
  * @since 2026-12-06
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-12
  */
 @Composable
 fun ProcessDetailsContent(
@@ -63,29 +64,24 @@ fun ProcessDetailsContent(
 
         add(
             ProcessDetailsRow(
-                label = stringResource(R.string.process_details_name),
-                value = processDetails.processDisplayValue
-            )
-        )
-        add(
-            ProcessDetailsRow(
                 label = stringResource(R.string.process_details_pid),
                 value = processDetails.pid.toString()
             )
         )
-        processDetails.packageName?.let { packageName ->
+        when (processDetails) {
 
-            add(
-                ProcessDetailsRow(
-                    label = stringResource(R.string.process_details_package),
-                    value = packageName
+            is AndroidProcessDetails -> processDetails.packageName?.let { packageName ->
+
+                add(
+                    ProcessDetailsRow(
+                        label = stringResource(R.string.process_details_package),
+                        value = packageName
+                    )
                 )
-            )
 
-        }
-        if (processDetails.processType != ProcessType.AndroidPackage) {
+            }
 
-            processDetails.commandDisplayValue?.let { command ->
+            is LinuxProcessDetails -> processDetails.commandDisplayValue?.let { command ->
 
                 add(
                     ProcessDetailsRow(
@@ -153,7 +149,7 @@ fun ProcessDetailsContent(
 
         }
 
-        if (!processDetails.packageName.isNullOrBlank()) {
+        if (processDetails is AndroidProcessDetails && !processDetails.packageName.isNullOrBlank()) {
 
             FilledTonalButton(
                 onClick = onOpenAppInfo,
@@ -180,23 +176,46 @@ fun ProcessDetailsContent(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @PreviewLightDark
 @Composable
-private fun ProcessDetailsContentPreview() {
+private fun AndroidProcessDetailsContentPreview() {
 
     RootlessStoreTheme {
 
         ProcessDetailsContent(
-            processDetails = ProcessDetails(
+            processDetails = AndroidProcessDetails(
                 pid = 1234,
                 processCmdLine = "com.example.app:remote",
                 packageName = "com.example.app",
-                processType = ProcessType.AndroidPackage,
-                processIdentity = "com.example.app:remote",
-                displayValue = "Example app",
-                processDisplayValue = "com.example.app:remote",
+                displayNameValue = "Example app",
                 userDisplayValue = "u0_a123 (10123)",
-                commandDisplayValue = "com.example.app:remote",
                 userName = "u0_a123",
                 userId = 10123,
+                runningTimeMillis = 3_600_000L,
+                startTimeMillis = 1_764_000_000_000L
+            ),
+            runningTimeMillis = 3_600_000L,
+            onOpenAppInfo = {}
+        )
+
+    }
+
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@PreviewLightDark
+@Composable
+private fun LinuxProcessDetailsContentPreview() {
+
+    RootlessStoreTheme {
+
+        ProcessDetailsContent(
+            processDetails = LinuxProcessDetails(
+                pid = 1234,
+                processCmdLine = "/system/bin/example",
+                displayNameValue = "example",
+                commandDisplayValue = "/system/bin/example",
+                userDisplayValue = "shell (2000)",
+                userName = "shell",
+                userId = 2000,
                 runningTimeMillis = 3_600_000L,
                 startTimeMillis = 1_764_000_000_000L
             ),

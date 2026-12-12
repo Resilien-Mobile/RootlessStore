@@ -6,8 +6,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class ProcCmdlineDto(
     val pid: Int,
-    val processName: String?,
     val packageName: String?,
     val processType: ProcessTypeDto,
-    val processIdentity: String? = null
+    val processCmdLine: String? = null
 ) : Parcelable

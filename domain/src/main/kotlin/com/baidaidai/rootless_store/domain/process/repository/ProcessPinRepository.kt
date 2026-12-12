@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
  * 保存并观察用户置顶的进程标识。
  *
  * @since 2026-12-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-12
  */
 interface ProcessPinRepository {
 
@@ -14,7 +14,7 @@ interface ProcessPinRepository {
      * 按置顶顺序持续观察已保存的进程标识。
      *
      * @since 2026-12-05
-     * @lastModified 2026-12-05
+     * @lastModified 2026-12-12
      */
     fun observePinnedProcessIdentities(): Flow<List<String>>
 
@@ -25,17 +25,17 @@ interface ProcessPinRepository {
      * @lastModified 2026-12-05
      */
     suspend fun addPinnedProcess(
-        processIdentity: String
+        processCmdLine: String
     )
 
     /**
      * 删除指定进程标识的置顶记录。
      *
      * @since 2026-12-05
-     * @lastModified 2026-12-05
+     * @lastModified 2026-12-12
      */
     suspend fun deletePinnedProcess(
-        processIdentity: String
+        processCmdLine: String
     )
 
 }

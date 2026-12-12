@@ -3,6 +3,8 @@ package com.baidaidai.rootless_store.data.process.mapper
 import com.baidaidai.rootless_store.data.process.shizuku.dto.ProcCmdlineDto
 import com.baidaidai.rootless_store.data.process.shizuku.dto.ProcProcessDetailsDto
 import com.baidaidai.rootless_store.data.process.shizuku.dto.ProcessTypeDto
+import com.baidaidai.rootless_store.domain.process.model.AndroidProcessDetails
+import com.baidaidai.rootless_store.domain.process.model.LinuxProcessDetails
 import com.baidaidai.rootless_store.domain.process.model.ProcessInfo
 import com.baidaidai.rootless_store.domain.process.model.ProcessDetails
 import com.baidaidai.rootless_store.domain.process.model.ProcessType
@@ -18,25 +20,36 @@ object ProcessMapper {
     fun ProcProcessDetailsDto.toProcessDetails(
         processInfo: ProcessInfo,
         displayName: String,
-        processDisplayName: String,
         userDisplayName: String
     ): ProcessDetails {
 
-        return ProcessDetails(
-            pid = processInfo.pid,
-            processCmdLine = processInfo.processName,
-            packageName = processInfo.packageName,
-            processType = processInfo.processType,
-            processIdentity = processInfo.processIdentity,
-            displayValue = displayName,
-            processDisplayValue = processDisplayName,
-            userDisplayValue = userDisplayName,
-            commandDisplayValue = command,
-            userName = userName,
-            userId = userId,
-            runningTimeMillis = runningTimeMillis,
-            startTimeMillis = startTimeMillis
-        )
+        return when (processInfo.processType) {
+
+            ProcessType.AndroidPackage -> AndroidProcessDetails(
+                pid = processInfo.pid,
+                processCmdLine = processInfo.processCmdLine,
+                packageName = processInfo.packageName,
+                displayNameValue = displayName,
+                userDisplayValue = userDisplayName,
+                userName = userName,
+                userId = userId,
+                runningTimeMillis = runningTimeMillis,
+                startTimeMillis = startTimeMillis
+            )
+
+            ProcessType.LinuxProcess, ProcessType.Unknown -> LinuxProcessDetails(
+                pid = processInfo.pid,
+                processCmdLine = processInfo.processCmdLine,
+                displayNameValue = displayName,
+                commandDisplayValue = cmdLine,
+                userDisplayValue = userDisplayName,
+                userName = userName,
+                userId = userId,
+                runningTimeMillis = runningTimeMillis,
+                startTimeMillis = startTimeMillis
+            )
+
+        }
 
     }
 
@@ -52,10 +65,9 @@ object ProcessMapper {
 
         return ProcessInfo(
             pid = pid,
-            processName = processName,
             packageName = packageName,
             processType = processType,
-            processIdentity = processIdentity
+            processCmdLine = processCmdLine
         )
 
     }

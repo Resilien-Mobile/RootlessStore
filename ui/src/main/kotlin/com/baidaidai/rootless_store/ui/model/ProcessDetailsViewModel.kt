@@ -1,7 +1,6 @@
 package com.baidaidai.rootless_store.ui.model
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.baidaidai.rootless_store.application.process.AbortProcessUseCase
 import com.baidaidai.rootless_store.application.process.FindProcessDetailsUseCase
 import com.baidaidai.rootless_store.application.process.ObservePinnedProcessesUseCase
@@ -11,14 +10,13 @@ import com.baidaidai.rootless_store.domain.process.model.ProcessDetails
 import com.baidaidai.rootless_store.domain.process.model.ProcessInfo
 import com.github.michaelbull.result.getOrElse
 import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 
 data class ProcessDetailsUiState(
     val isLoading: Boolean = true,
@@ -36,52 +34,13 @@ class ProcessDetailsViewModel @Inject constructor(
     private val _processError = MutableStateFlow<ProcessError?>(null)
     val processError = _processError.asStateFlow()
 
-    private val isLoading = MutableStateFlow(true)
-    private val currentProcessIdentity = MutableStateFlow<String?>(null)
-
-    val processDetailsUiState: StateFlow<ProcessDetailsUiState> = combine(
-        flow = isLoading,
-        flow2 = currentProcessIdentity,
-        flow3 = observePinnedProcessesUseCase()
-    ) { isProcessLoading, processIdentity, pinnedProcessIdentities ->
-
-        ProcessDetailsUiState(
-            isLoading = isProcessLoading,
-            isPinned = processIdentity != null && processIdentity in pinnedProcessIdentities
-        )
-
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5000),
-        initialValue = ProcessDetailsUiState()
-    )
+    private val _processDetailsUiState = MutableStateFlow(ProcessDetailsUiState())
+    val processDetailsUiState = _processDetailsUiState.asStateFlow()
 
     /**
      * 同步当前进程的详情、加载状态及置顶状态。
      *
      * @since 2026-12-12
-     * @lastModified 2026-12-12
-     */
-    suspend fun syncProcessInfo(
-        processInfo: ProcessInfo
-    ): ProcessDetails? {
-
-        isLoading.value = true
-        currentProcessIdentity.value = processInfo.processIdentity
-
-        val processDetails = findProcessDetails(
-            processInfo = processInfo
-        )
-        isLoading.value = false
-
-        return processDetails
-
-    }
-
-    /**
-     * 读取进程详情；无法读取时返回 null，不触发错误弹窗。
-     *
-     * @since 2026-12-06
      * @lastModified 2026-12-12
      */
     suspend fun findProcessDetails(
@@ -90,9 +49,52 @@ class ProcessDetailsViewModel @Inject constructor(
 
         _processError.value = null
 
-        return findProcessDetailsUseCase(
+        _processDetailsUiState.update { processDetailsUiState ->
+            processDetailsUiState.copy(
+                isLoading = true,
+            )
+        }
+
+        val processDetails = findProcessDetailsUseCase(
             processInfo = processInfo
-        ).getOrElse { null }
+        ).getOrElse { processError ->
+
+            _processError.value = processError
+            null
+
+        }
+        val isPinned = isProcessPined(
+            processInfo = processInfo
+        )
+
+        _processDetailsUiState.update { processDetailsUiState ->
+            processDetailsUiState.copy(
+                isLoading = false,
+                isPinned = isPinned
+            )
+        }
+
+        return processDetails
+
+    }
+
+    /**
+     * 根据进程命令行判断当前进程是否已置顶。
+     *
+     * @since 2026-12-12
+     * @lastModified 2026-12-12
+     */
+    private suspend fun isProcessPined(
+        processInfo: ProcessInfo
+    ): Boolean {
+
+        val processCmdLine = processInfo.processCmdLine
+        if (processCmdLine.isNullOrBlank()) {
+            return false
+        }
+
+        val pinnedProcessIdentities = observePinnedProcessesUseCase().first()
+        return processCmdLine in pinnedProcessIdentities
 
     }
 
@@ -132,9 +134,9 @@ class ProcessDetailsViewModel @Inject constructor(
     ) {
 
         _processError.value = null
-        val processIdentity = processInfo.processIdentity
+        val processCmdLine = processInfo.processCmdLine
 
-        if (processIdentity.isNullOrBlank()) {
+        if (processCmdLine.isNullOrBlank()) {
 
             _processError.value = ProcessError(
                 errorMessage = "Cannot pin process",
@@ -145,9 +147,19 @@ class ProcessDetailsViewModel @Inject constructor(
         }
 
         syncProcessPinUseCase(
-            processIdentity = processIdentity,
+            processCmdLine = processCmdLine,
             isPinned = isPinned
-        ).onErr { processError ->
+        ).onOk {
+
+            _processDetailsUiState.update { processDetailsUiState ->
+
+                processDetailsUiState.copy(
+                    isPinned = isPinned
+                )
+
+            }
+
+        }.onErr { processError ->
 
             _processError.value = processError
 

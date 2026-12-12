@@ -15,7 +15,9 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,11 +37,12 @@ import com.baidaidai.rootless_store.ui.theme.RootlessStoreTheme
  * 展示进程图标、名称及星标、运行、结束操作。
  *
  * @since 2026-12-06
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-12
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ProcessDetailsHeader(
-    processName: String,
+    displayName: String,
     processType: ProcessType,
     applicationIcon: ImageBitmap?,
     isPinned: Boolean,
@@ -65,7 +68,17 @@ fun ProcessDetailsHeader(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(size = 80.dp)
-                .clip(shape = CircleShape)
+                .clip(
+                    shape = if (isPinned) {
+
+                        MaterialShapes.VerySunny.toShape()
+
+                    } else {
+
+                        CircleShape
+
+                    }
+                )
                 .background(color = MaterialTheme.colorScheme.secondaryContainer)
         ) {
 
@@ -91,7 +104,7 @@ fun ProcessDetailsHeader(
         }
 
         Text(
-            text = processName,
+            text = displayName,
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -193,10 +206,32 @@ private fun ProcessDetailsHeaderPreview() {
     RootlessStoreTheme {
 
         ProcessDetailsHeader(
-            processName = "Example process",
+            displayName = "Example process",
             processType = ProcessType.LinuxProcess,
             applicationIcon = null,
             isPinned = false,
+            isRunEnabled = false,
+            onPin = {},
+            onRun = {},
+            onKill = {}
+        )
+
+    }
+
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@PreviewLightDark
+@Composable
+private fun PinnedProcessDetailsHeaderPreview() {
+
+    RootlessStoreTheme {
+
+        ProcessDetailsHeader(
+            displayName = "Example process",
+            processType = ProcessType.LinuxProcess,
+            applicationIcon = null,
+            isPinned = true,
             isRunEnabled = false,
             onPin = {},
             onRun = {},

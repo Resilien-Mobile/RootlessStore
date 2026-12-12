@@ -11,7 +11,7 @@ import kotlinx.parcelize.Parcelize
  */
 @Parcelize
 data class ProcProcessDetailsDto(
-    val command: String?,
+    val cmdLine: String?,
     val userName: String?,
     val userId: Int?,
     val runningTimeMillis: Long?,

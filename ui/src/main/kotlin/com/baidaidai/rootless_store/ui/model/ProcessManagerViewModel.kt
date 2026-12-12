@@ -94,9 +94,9 @@ class ProcessManagerViewModel @Inject constructor(
     ) {
 
         _processError.value = null
-        val processIdentity = processInfo.processIdentity
+        val processCmdLine = processInfo.processCmdLine
 
-        if (processIdentity.isNullOrBlank()) {
+        if (processCmdLine.isNullOrBlank()) {
 
             _processError.value = ProcessError(
                 errorMessage = "Cannot pin process",
@@ -107,7 +107,7 @@ class ProcessManagerViewModel @Inject constructor(
         }
 
         syncProcessPinUseCase(
-            processIdentity = processIdentity,
+            processCmdLine = processCmdLine,
             isPinned = isPinned
         ).onErr { processError ->
 

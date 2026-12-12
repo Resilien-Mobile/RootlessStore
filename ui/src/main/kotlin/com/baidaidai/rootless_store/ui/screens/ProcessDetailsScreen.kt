@@ -60,7 +60,7 @@ private data class ProcessApplicationDetails(
  * 按需扫描并展示进程详情，提供系统应用信息入口。
  *
  * @since 2026-12-06
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-12
  */
 @Composable
 fun ProcessDetailsScreen(
@@ -102,14 +102,14 @@ fun ProcessDetailsScreen(
         key1 = processInfo
     ) {
 
-        value = processDetailsViewModel.syncProcessInfo(
+        value = processDetailsViewModel.findProcessDetails(
             processInfo = processInfo
         )
 
     }
 
     val processDetails = processDetailsState.value
-    if (processDetails != null) {
+    if (!processDetailsUiState.isLoading && processDetails != null) {
 
         var runningTimeMillis by remember(processDetails) {
 
@@ -149,7 +149,7 @@ fun ProcessDetailsScreen(
         ) {
 
             ProcessDetailsHeader(
-                processName = processDetails.displayValue,
+                displayName = processDetails.displayNameValue,
                 processType = processInfo.processType,
                 applicationIcon = applicationDetails?.icon?.asImageBitmap(),
                 isPinned = processDetailsUiState.isPinned,
