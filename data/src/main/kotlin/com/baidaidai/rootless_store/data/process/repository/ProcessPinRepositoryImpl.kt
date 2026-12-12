@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
  * 使用 Room 保存按置顶顺序排列的进程标识。
  *
  * @since 2026-12-05
- * @lastModified 2026-12-05
+ * @lastModified 2026-12-12
  */
 class ProcessPinRepositoryImpl @Inject constructor(
     rootlessStoreDatabase: RootlessStoreDatabase
@@ -20,12 +20,12 @@ class ProcessPinRepositoryImpl @Inject constructor(
 
     // Create
     override suspend fun addPinnedProcess(
-        processIdentity: String
+        processCmdLine: String
     ) {
 
         pinnedProcessDao.insertPinnedProcess(
             pinnedProcessEntity = PinnedProcessEntity(
-                processIdentity = processIdentity
+                processIdentity = processCmdLine
             )
         )
 
@@ -39,11 +39,11 @@ class ProcessPinRepositoryImpl @Inject constructor(
 
     // Delete
     override suspend fun deletePinnedProcess(
-        processIdentity: String
+        processCmdLine: String
     ) {
 
         pinnedProcessDao.deletePinnedProcess(
-            processIdentity = processIdentity
+            processIdentity = processCmdLine
         )
 
     }

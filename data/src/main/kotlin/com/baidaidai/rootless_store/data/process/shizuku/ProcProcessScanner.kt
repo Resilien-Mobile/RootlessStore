@@ -40,7 +40,7 @@ class ProcProcessScanner @Keep constructor(
             .toSortedMap()
             .map { (processId, cmdline) ->
 
-                val processIdentity = cmdline.takeIf { processCommand ->
+                val processCmdLine = cmdline.takeIf { processCommand ->
 
                     processCommand.isNotBlank()
 
@@ -50,20 +50,18 @@ class ProcProcessScanner @Keep constructor(
 
                     ProcCmdlineDto(
                         pid = processId,
-                        processName = cmdline,
                         packageName = null,
                         processType = ProcessTypeDto.LinuxProcess,
-                        processIdentity = processIdentity
+                        processCmdLine = processCmdLine
                     )
 
                 } else {
 
                     ProcCmdlineDto(
                         pid = processId,
-                        processName = cmdline,
                         packageName = null,
                         processType = ProcessTypeDto.Unknown,
-                        processIdentity = processIdentity
+                        processCmdLine = processCmdLine
                     )
 
                 }
@@ -193,7 +191,7 @@ class ProcProcessScanner @Keep constructor(
         }
 
         return ProcProcessDetailsDto(
-            command = command,
+            cmdLine = command,
             userName = userName,
             userId = userId,
             runningTimeMillis = runningTimeMillis,
@@ -204,7 +202,7 @@ class ProcProcessScanner @Keep constructor(
 
     /**
      * 读 /proc/[0-9]+/cmdline
-     * 遍历映射，并缓存 procCmdlineByPid = (pid,processName)
+     * 遍历映射，并缓存 procCmdlineByPid = (pid, cmdline)
      */
     internal fun updateProcCmdlineCache() {
 
@@ -265,13 +263,12 @@ class ProcProcessScanner @Keep constructor(
 
             } else {
 
-                val processName = processInfo.processName
-                val packageName = processName?.substringBefore(delimiter = ':')
+                val processCmdLine = processInfo.processCmdLine
+                val packageName = processCmdLine?.substringBefore(delimiter = ':')
 
                 if (packageName != null && packageName in installedPackageNameSet) {
 
                     processInfo.copy(
-                        processName = null,
                         packageName = packageName,
                         processType = ProcessTypeDto.AndroidPackage
                     )

@@ -35,11 +35,12 @@ import com.baidaidai.rootless_store.ui.theme.RootlessStoreTheme
  * 展示进程图标、名称及星标、运行、结束操作。
  *
  * @since 2026-12-06
- * @lastModified 2026-12-06
+ * @lastModified 2026-12-12
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ProcessDetailsHeader(
-    processName: String,
+    displayName: String,
     processType: ProcessType,
     applicationIcon: ImageBitmap?,
     isPinned: Boolean,
@@ -91,7 +92,7 @@ fun ProcessDetailsHeader(
         }
 
         Text(
-            text = processName,
+            text = displayName,
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             maxLines = 2,
@@ -193,7 +194,7 @@ private fun ProcessDetailsHeaderPreview() {
     RootlessStoreTheme {
 
         ProcessDetailsHeader(
-            processName = "Example process",
+            displayName = "Example process",
             processType = ProcessType.LinuxProcess,
             applicationIcon = null,
             isPinned = false,

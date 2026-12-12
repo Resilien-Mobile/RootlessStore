@@ -128,8 +128,10 @@ class ProcessGatewayImpl @Inject constructor(
                         )
                     )
 
-                if (processInfo.processIdentity != null && processDetailsDto.command != null &&
-                    processInfo.processIdentity != processDetailsDto.command
+                // 比较列表扫描和详情读取时的命令行，避免 PID 被复用后展示其他进程。
+                // 任一命令行不可用时无法比较；命令行相同也不能完全排除 PID 复用。
+                if (processInfo.processCmdLine != null && processDetailsDto.cmdLine != null &&
+                    processInfo.processCmdLine != processDetailsDto.cmdLine
                 ) {
                     return@runCatching Err(
                         error = ProcessError(
@@ -140,8 +142,16 @@ class ProcessGatewayImpl @Inject constructor(
                 }
 
                 // 整理进程名称和 App 展示名称。
-                val processDisplayName = processInfo.processName
-                    ?: processInfo.processIdentity?.substringBefore(delimiter = ' ')
+                val processDisplayName = if (processInfo.processType == ProcessType.AndroidPackage) {
+
+                    processInfo.processCmdLine?.substringBefore(delimiter = ' ')
+
+                } else {
+
+                    processInfo.processCmdLine
+
+                }
+                val fallbackDisplayName = processDisplayName
                     ?: processInfo.packageName
                     ?: context.getString(R.string.process_gateway_unknown_name)
                 val applicationName = if (processInfo.processType == ProcessType.AndroidPackage) {
@@ -157,7 +167,7 @@ class ProcessGatewayImpl @Inject constructor(
                     null
 
                 }
-                val displayName = applicationName ?: processDisplayName
+                val displayName = applicationName ?: fallbackDisplayName
 
                 // 整理用户名称和 UID，无法读取时使用本地化占位。
                 val userName = processDetailsDto.userName
@@ -173,7 +183,6 @@ class ProcessGatewayImpl @Inject constructor(
                     value = processDetailsDto.toProcessDetails(
                         processInfo = processInfo,
                         displayName = displayName,
-                        processDisplayName = processDisplayName,
                         userDisplayName = userDisplayName
                     )
                 )

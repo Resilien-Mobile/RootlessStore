@@ -5,17 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ProcessInfo(
     val pid: Int,
-    val processName: String?,
     val packageName: String?,
     val processType: ProcessType,
-    val processIdentity: String? = null // 原始 cmdline
+    val processCmdLine: String? = null // 原始 cmdline
 )
-
-@Serializable
-enum class ProcessType {
-
-    LinuxProcess,
-    AndroidPackage,
-    Unknown
-
-}

@@ -95,7 +95,7 @@ fun ProcessManagerScreen(
                 processNameForSorting(processInfo = processInfo, unknownName = unknownProcessName).contains(
                     other = searchQuery,
                     ignoreCase = true
-                ) || processInfo.processName?.contains(
+                ) || processInfo.processCmdLine?.contains(
                     other = searchQuery,
                     ignoreCase = true
                 ) == true || processInfo.packageName?.contains(
@@ -135,12 +135,12 @@ fun ProcessManagerScreen(
 
         val pinnedProcessList = sortedProcessList.filter { processInfo ->
 
-            processInfo.processIdentity in pinnedProcessIdentitiesList
+            processInfo.processCmdLine in pinnedProcessIdentitiesList
 
         }
         val unpinnedProcessList = sortedProcessList.filterNot { processInfo ->
 
-            processInfo.processIdentity in pinnedProcessIdentitiesList
+            processInfo.processCmdLine in pinnedProcessIdentitiesList
 
         }
 
@@ -315,7 +315,10 @@ private fun processNameForSorting(
 
     return when (processInfo.processType) {
         ProcessType.Unknown -> unknownName
-        else -> processInfo.processName
+        ProcessType.AndroidPackage -> processInfo.packageName
+            ?: processInfo.processCmdLine
+            ?: unknownName
+        ProcessType.LinuxProcess -> processInfo.processCmdLine
             ?: processInfo.packageName
             ?: unknownName
     }
