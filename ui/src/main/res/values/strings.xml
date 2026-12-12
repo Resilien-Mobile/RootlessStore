@@ -146,6 +146,25 @@
     <string name="process_manager_search_placeholder">Process name or PID</string>
     <string name="process_manager_no_matches">No matching processes</string>
     <string name="process_manager_unknown_label">Unknown</string>
+    <string name="process_details_title">Process details</string>
+    <string name="process_details_back">Back</string>
+    <string name="process_details_name">Process name</string>
+    <string name="process_details_pid">PID</string>
+    <string name="process_details_package">Package name</string>
+    <string name="process_details_command">Command</string>
+    <string name="process_details_user">User</string>
+    <string name="process_details_running_time">Running time</string>
+    <string name="process_details_start_time">Start time</string>
+    <string name="process_details_parent">Parent process</string>
+    <string name="process_details_parent_placeholder">Coming later</string>
+    <string name="process_details_unavailable">Unavailable</string>
+    <string name="process_details_unsupported">This process is not supported</string>
+    <string name="process_details_app_info">App info</string>
+    <string name="process_details_pin">Star</string>
+    <string name="process_details_unpin">Unstar</string>
+    <string name="process_details_run">Try to run</string>
+    <string name="process_details_kill">Kill process</string>
+    <string name="process_details_launch_failed">Could not open this app.</string>
 
     <!-- Process Manager: Filter -->
     <string name="process_manager_filter_description">Filter processes</string>

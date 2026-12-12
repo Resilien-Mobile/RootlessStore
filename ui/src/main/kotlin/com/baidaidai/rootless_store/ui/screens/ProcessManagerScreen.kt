@@ -35,6 +35,7 @@ import com.baidaidai.rootless_store.domain.process.model.ProcessManagerSortOrder
 import com.baidaidai.rootless_store.domain.process.model.ProcessType
 import com.baidaidai.rootless_store.ui.R
 import com.baidaidai.rootless_store.ui.components.common.VerticalSpacer
+import com.baidaidai.rootless_store.ui.components.processManager.ProcessManagerErrorDialog
 import com.baidaidai.rootless_store.ui.components.processManager.ProcessManagerListItem
 import com.baidaidai.rootless_store.ui.model.ProcessManagerUiState
 import com.baidaidai.rootless_store.ui.model.ProcessManagerViewModel
@@ -47,6 +48,7 @@ fun ProcessManagerScreen(
     selectedProcessSortOrder: ProcessManagerSortOrder,
     processSearchQuery: String,
     contentPadding: PaddingValues,
+    onProcessSelected: (ProcessInfo) -> Unit,
     processManagerViewModel: ProcessManagerViewModel
 ) {
 
@@ -58,6 +60,7 @@ fun ProcessManagerScreen(
     }
     val processList by processListFlow.collectAsState(initial = emptyList())
     val processManagerUiState by processManagerViewModel.uiState.collectAsState()
+    val processError by processManagerViewModel.processError.collectAsState()
     val pinnedProcessIdentitiesList by processManagerViewModel.pinnedProcessIdentities.collectAsState()
 
     // Filter, Search, Sort and Pin
@@ -153,9 +156,19 @@ fun ProcessManagerScreen(
         unpinnedProcessList = displayedProcessLists.unpinnedProcessList,
         uiState = processManagerUiState,
         contentPadding = contentPadding,
+        onProcessSelected = onProcessSelected,
         onKillProcess = processManagerViewModel::killProcess,
         onSetProcessPinned = processManagerViewModel::syncProcessPinned
     )
+
+    processError?.let { error ->
+
+        ProcessManagerErrorDialog(
+            processError = error,
+            onDismiss = processManagerViewModel::clearProcessError
+        )
+
+    }
 
 }
 
@@ -165,6 +178,7 @@ private fun ProcessManagerContent(
     unpinnedProcessList: List<ProcessInfo>,
     uiState: ProcessManagerUiState,
     contentPadding: PaddingValues,
+    onProcessSelected: (ProcessInfo) -> Unit,
     onKillProcess: suspend (Int) -> Boolean,
     onSetProcessPinned: suspend (ProcessInfo, Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -238,6 +252,7 @@ private fun ProcessManagerContent(
                     isProcessPinned = true,
                     processIndex = index,
                     processList = processList,
+                    onProcessSelected = onProcessSelected,
                     onKillProcess = onKillProcess,
                     onSetProcessPinned = onSetProcessPinned
                 )
@@ -259,6 +274,7 @@ private fun ProcessManagerContent(
                     isProcessPinned = false,
                     processIndex = processIndex,
                     processList = processList,
+                    onProcessSelected = onProcessSelected,
                     onKillProcess = onKillProcess,
                     onSetProcessPinned = onSetProcessPinned
                 )
@@ -320,6 +336,7 @@ private fun ProcessManagerSwipeableItem(
     isProcessPinned: Boolean,
     processIndex: Int,
     processList: List<ProcessInfo>,
+    onProcessSelected: (ProcessInfo) -> Unit,
     onKillProcess: suspend (Int) -> Boolean,
     onSetProcessPinned: suspend (ProcessInfo, Boolean) -> Unit
 ) {
@@ -417,7 +434,12 @@ private fun ProcessManagerSwipeableItem(
 
         ProcessManagerListItem(
             processInfo = processInfo,
-            isPinned = isProcessPinned
+            isPinned = isProcessPinned,
+            onClick = {
+
+                onProcessSelected(processInfo)
+
+            }
         )
 
     }

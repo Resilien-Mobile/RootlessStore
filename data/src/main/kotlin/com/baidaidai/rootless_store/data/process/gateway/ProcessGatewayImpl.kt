@@ -7,12 +7,15 @@ import com.baidaidai.rootless_store.data.R
 import IProcProcessScannerCallback
 import IProcProcessScanner
 import com.baidaidai.rootless_store.data.process.mapper.ProcessMapper.toProcessInfo
+import com.baidaidai.rootless_store.data.process.mapper.ProcessMapper.toProcessDetails
 import com.baidaidai.rootless_store.data.process.shizuku.dto.ProcCmdlineDto
 import com.baidaidai.rootless_store.data.shizuku.gateway.ShizukuPermissionGatewayImpl
 import com.baidaidai.rootless_store.data.shizuku.gateway.ShizukuUserServiceGatewayImpl
 import com.baidaidai.rootless_store.domain.process.error.ProcessError
 import com.baidaidai.rootless_store.domain.process.gateway.ProcessGateway
 import com.baidaidai.rootless_store.domain.process.model.ProcessInfo
+import com.baidaidai.rootless_store.domain.process.model.ProcessDetails
+import com.baidaidai.rootless_store.domain.process.model.ProcessType
 import com.baidaidai.rootless_store.domain.shizuku.api.ShizukuApi
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
@@ -94,6 +97,120 @@ class ProcessGatewayImpl @Inject constructor(
             }
 
         }
+
+    /**
+     * 读取指定进程的详情，核对 PID 并整理名称及用户展示信息。
+     *
+     * @since 2026-12-06
+     * @lastModified 2026-12-12
+     */
+    override suspend fun findProcessDetails(
+        processInfo: ProcessInfo
+    ): Result<ProcessDetails, ProcessError> =
+        withContext(Dispatchers.IO) {
+
+            prepareProcProcessScanner()
+                .getOrElse { processError ->
+
+                    return@withContext Err(processError)
+
+                }
+
+            runCatching {
+
+                val processScanner = procProcessScanner!!
+
+                val processDetailsDto = processScanner.findProcessDetails(processInfo.pid)
+                    ?: return@runCatching Err(
+                        error = ProcessError(
+                            errorMessage = context.getString(R.string.process_gateway_details_unavailable_title),
+                            errorCompanion = context.getString(R.string.process_gateway_details_process_exited)
+                        )
+                    )
+
+                if (processInfo.processIdentity != null && processDetailsDto.command != null &&
+                    processInfo.processIdentity != processDetailsDto.command
+                ) {
+                    return@runCatching Err(
+                        error = ProcessError(
+                            errorMessage = context.getString(R.string.process_gateway_details_unavailable_title),
+                            errorCompanion = context.getString(R.string.process_gateway_details_process_exited)
+                        )
+                    )
+                }
+
+                // 整理进程名称和 App 展示名称。
+                val processDisplayName = processInfo.processName
+                    ?: processInfo.processIdentity?.substringBefore(delimiter = ' ')
+                    ?: processInfo.packageName
+                    ?: context.getString(R.string.process_gateway_unknown_name)
+                val applicationName = if (processInfo.processType == ProcessType.AndroidPackage) {
+
+                    processInfo.packageName?.let { packageName ->
+
+                        findApplicationDisplayName(packageName = packageName)
+
+                    }
+
+                } else {
+
+                    null
+
+                }
+                val displayName = applicationName ?: processDisplayName
+
+                // 整理用户名称和 UID，无法读取时使用本地化占位。
+                val userName = processDetailsDto.userName
+                val userId = processDetailsDto.userId
+                val userDisplayName = when {
+                    userName != null && userId != null -> "$userName ($userId)"
+                    userName != null -> userName
+                    userId != null -> userId.toString()
+                    else -> context.getString(R.string.process_gateway_user_unavailable)
+                }
+
+                Ok(
+                    value = processDetailsDto.toProcessDetails(
+                        processInfo = processInfo,
+                        displayName = displayName,
+                        processDisplayName = processDisplayName,
+                        userDisplayName = userDisplayName
+                    )
+                )
+
+            }.getOrElse { throwable ->
+
+                Err(
+                    error = ProcessError(
+                        errorMessage = context.getString(R.string.process_gateway_details_unavailable_title),
+                        errorCause = throwable.stackTraceToString(),
+                        errorCompanion = context.getString(R.string.process_gateway_details_read_failed)
+                    )
+                )
+
+            }
+
+        }
+
+    /**
+     * 读取 Android 应用的展示名称；应用不可访问时返回 null。
+     *
+     * @since 2026-12-12
+     * @lastModified 2026-12-12
+     */
+    private fun findApplicationDisplayName(
+        packageName: String
+    ): String? {
+
+        return runCatching {
+
+            val packageManager = context.packageManager
+            val applicationInfo = packageManager.getApplicationInfo(packageName, 0)
+            packageManager.getApplicationLabel(applicationInfo).toString()
+
+        }.getOrNull()
+
+    }
 
     override suspend fun killProcessByShizuku(
         progressPid: Int

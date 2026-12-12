@@ -44,7 +44,7 @@
             android:name=".ui.CertificateActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.ProcessManagerActivity"
+            android:name=".ui.ProcessActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

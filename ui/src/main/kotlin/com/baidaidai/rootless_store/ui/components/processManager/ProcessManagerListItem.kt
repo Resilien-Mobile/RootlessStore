@@ -74,6 +74,7 @@ private enum class ProcessCopyOption(
 fun ProcessManagerListItem(
     processInfo: ProcessInfo,
     isPinned: Boolean = false,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -172,7 +173,7 @@ fun ProcessManagerListItem(
 
                 }
                 .combinedClickable(
-                    onClick = {},
+                    onClick = onClick,
                     onLongClick = {
 
                         isCopyMenuExpanded = true
