@@ -15,11 +15,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.baidaidai.rootless_store.domain.process.model.ProcessManagerFilter
@@ -34,6 +37,42 @@ import com.baidaidai.rootless_store.ui.theme.RootlessStoreTheme
  * @lastModified 2026-12-04
  */
 object ProcessManagerNecessaryComponents {
+
+    /**
+     * 展示进程详情标题及返回操作。
+     *
+     * @since 2026-12-06
+     * @lastModified 2026-12-06
+     */
+    @Composable
+    fun ProcessDetailsTopAppBar(
+        onBack: () -> Unit
+    ) {
+
+        LargeFlexibleTopAppBar(
+            title = {
+
+                Text(text = stringResource(R.string.process_details_title))
+
+            },
+            navigationIcon = {
+
+                IconButton(
+                    onClick = onBack
+                ) {
+
+                    Icon(
+                        painter = painterResource(R.drawable.material_symbols_arrow_back),
+                        contentDescription = stringResource(R.string.process_details_back)
+                    )
+
+                }
+
+            },
+            scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+        )
+
+    }
 
     /**
      * 展示 Process 标题以及筛选、排序操作。
