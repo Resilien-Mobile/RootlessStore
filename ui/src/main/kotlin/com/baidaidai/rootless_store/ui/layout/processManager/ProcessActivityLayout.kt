@@ -1,8 +1,11 @@
 package com.baidaidai.rootless_store.ui.layout.processManager
 
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -12,6 +15,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.baidaidai.rootless_store.domain.process.model.ProcessManagerFilter
 import com.baidaidai.rootless_store.domain.process.model.ProcessManagerSortOrder
 import com.baidaidai.rootless_store.ui.components.processManager.ProcessManagerNecessaryComponents
@@ -25,6 +30,7 @@ import com.baidaidai.rootless_store.ui.screens.ProcessManagerScreen
 import com.baidaidai.rootless_store.ui.screens.ProcessDetailsScreen
 
 /** 管理进程列表和仅携带 PID 的详情路由，详情数据由各页面进入后按需加载。 */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProcessActivityLayout(
 
@@ -36,6 +42,9 @@ fun ProcessActivityLayout(
     var processSearchQuery by rememberSaveable { mutableStateOf("") }
     val processManagerBackStack = rememberNavBackStack(ProcessManagerScreenKey)
     val currentProcessDestination = processManagerBackStack.lastOrNull()
+    val detailsScrollBehavior = key(currentProcessDestination) {
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    }
 
     /**
      * 返回上一层进程详情或进程列表，保留导航栈中的根页面。
@@ -54,6 +63,11 @@ fun ProcessActivityLayout(
     }
 
     Scaffold(
+        modifier = if (currentProcessDestination is ProcessDetailsScreenKey) {
+            Modifier.nestedScroll(detailsScrollBehavior.nestedScrollConnection)
+        } else {
+            Modifier
+        },
         topBar = {
 
             when (currentProcessDestination) {
@@ -78,7 +92,8 @@ fun ProcessActivityLayout(
                 is ProcessDetailsScreenKey -> {
 
                     ProcessManagerNecessaryComponents.ProcessDetailsTopAppBar(
-                        onBack = ::navigateBack
+                        onBack = ::navigateBack,
+                        scrollBehavior = detailsScrollBehavior
                     )
 
                 }
