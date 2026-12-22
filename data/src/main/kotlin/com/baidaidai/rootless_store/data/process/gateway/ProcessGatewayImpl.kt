@@ -99,16 +99,19 @@ class ProcessGatewayImpl @Inject constructor(
         }
 
     /**
-     * 读取指定进程的详情，核对 PID 并整理名称及用户展示信息。
+     * 进入详情页后通过 Shizuku 按 PID 查询当前进程，识别应用信息并整理展示字段。
      *
+     * @param processPid 详情路由传入的进程 PID，查询时以该 PID 当前对应的进程为准。
+     * @return 整理后的进程详情；服务不可用、进程退出或读取失败时返回进程错误。
      * @since 2026-12-06
-     * @lastModified 2026-12-12
+     * @lastModified 2026-12-22
      */
     override suspend fun findProcessDetails(
-        processInfo: ProcessInfo
+        processPid: Int
     ): Result<ProcessDetails, ProcessError> =
         withContext(Dispatchers.IO) {
 
+            // 操作 1：确认进程扫描服务可用，准备失败时直接返回错误。
             prepareProcProcessScanner()
                 .getOrElse { processError ->
 
@@ -118,9 +121,10 @@ class ProcessGatewayImpl @Inject constructor(
 
             runCatching {
 
+                // 操作 2：按 PID 查询当前进程详情，进程已退出时返回错误。
                 val processScanner = procProcessScanner!!
 
-                val processDetailsDto = processScanner.findProcessDetails(processInfo.pid)
+                val processDetailsDto = processScanner.findProcessDetails(processPid)
                     ?: return@runCatching Err(
                         error = ProcessError(
                             errorMessage = context.getString(R.string.process_gateway_details_unavailable_title),
@@ -128,48 +132,52 @@ class ProcessGatewayImpl @Inject constructor(
                         )
                     )
 
-                // 比较列表扫描和详情读取时的命令行，避免 PID 被复用后展示其他进程。
-                // 任一命令行不可用时无法比较；命令行相同也不能完全排除 PID 复用。
-                if (processInfo.processCmdLine != null && processDetailsDto.cmdLine != null &&
-                    processInfo.processCmdLine != processDetailsDto.cmdLine
-                ) {
-                    return@runCatching Err(
-                        error = ProcessError(
-                            errorMessage = context.getString(R.string.process_gateway_details_unavailable_title),
-                            errorCompanion = context.getString(R.string.process_gateway_details_process_exited)
-                        )
-                    )
+                // 操作 3：从本次命令行提取候选包名，按需查询当前进程所属应用。
+                val processCommand = processDetailsDto.cmdLine
+                val candidatePackageName = processCommand
+                    ?.takeUnless { command -> command.startsWith('/') }
+                    ?.substringBefore(' ')
+                    ?.substringBefore(':')
+                    ?.takeIf { packageName -> packageName.isNotBlank() }
+                val applicationInfo = candidatePackageName?.let { packageName ->
+
+                    runCatching {
+                        context.packageManager.getApplicationInfo(packageName, 0)
+                    }.getOrNull()
+
+                }
+                val packageName = applicationInfo?.packageName
+
+                // 操作 4：识别当前进程类型，交给详情页选择图标和应用操作入口。
+                val processType = when {
+                    processCommand?.startsWith('/') == true -> ProcessType.LinuxProcess
+                    applicationInfo != null -> ProcessType.AndroidPackage
+                    else -> ProcessType.Unknown
                 }
 
-                // 整理进程名称和 App 展示名称。
-                val processDisplayName = if (processInfo.processType == ProcessType.AndroidPackage) {
+                // 操作 5：整理展示名称，Android 应用优先使用应用名称，其余使用命令行。
+                val processDisplayName = if (processType == ProcessType.AndroidPackage) {
 
-                    processInfo.processCmdLine?.substringBefore(delimiter = ' ')
+                    processCommand?.substringBefore(delimiter = ' ')
 
                 } else {
 
-                    processInfo.processCmdLine
+                    processCommand
 
                 }
                 val fallbackDisplayName = processDisplayName
-                    ?: processInfo.packageName
+                    ?: packageName
                     ?: context.getString(R.string.process_gateway_unknown_name)
-                val applicationName = if (processInfo.processType == ProcessType.AndroidPackage) {
+                val applicationName = applicationInfo?.let { processApplicationInfo ->
 
-                    processInfo.packageName?.let { packageName ->
-
-                        findApplicationDisplayName(packageName = packageName)
-
-                    }
-
-                } else {
-
-                    null
+                    runCatching {
+                        context.packageManager.getApplicationLabel(processApplicationInfo).toString()
+                    }.getOrNull()
 
                 }
                 val displayName = applicationName ?: fallbackDisplayName
 
-                // 整理用户名称和 UID，无法读取时使用本地化占位。
+                // 操作 6：组合用户名和 UID，无法读取时使用本地化占位。
                 val userName = processDetailsDto.userName
                 val userId = processDetailsDto.userId
                 val userDisplayName = when {
@@ -179,9 +187,12 @@ class ProcessGatewayImpl @Inject constructor(
                     else -> context.getString(R.string.process_gateway_user_unavailable)
                 }
 
+                // 操作 7：组装当前进程详情。
                 Ok(
                     value = processDetailsDto.toProcessDetails(
-                        processInfo = processInfo,
+                        processPid = processPid,
+                        processType = processType,
+                        packageName = packageName,
                         displayName = displayName,
                         userDisplayName = userDisplayName
                     )
@@ -200,26 +211,6 @@ class ProcessGatewayImpl @Inject constructor(
             }
 
         }
-
-    /**
-     * 读取 Android 应用的展示名称；应用不可访问时返回 null。
-     *
-     * @since 2026-12-12
-     * @lastModified 2026-12-12
-     */
-    private fun findApplicationDisplayName(
-        packageName: String
-    ): String? {
-
-        return runCatching {
-
-            val packageManager = context.packageManager
-            val applicationInfo = packageManager.getApplicationInfo(packageName, 0)
-            packageManager.getApplicationLabel(applicationInfo).toString()
-
-        }.getOrNull()
-
-    }
 
     override suspend fun killProcessByShizuku(
         progressPid: Int

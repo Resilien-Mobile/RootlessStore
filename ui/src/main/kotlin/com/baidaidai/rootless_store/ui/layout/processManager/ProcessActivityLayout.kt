@@ -7,8 +7,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.baidaidai.rootless_store.domain.process.model.ProcessManagerFilter
 import com.baidaidai.rootless_store.domain.process.model.ProcessManagerSortOrder
@@ -22,13 +24,13 @@ import com.baidaidai.rootless_store.ui.navigation.rootlessStoreForwardTransition
 import com.baidaidai.rootless_store.ui.screens.ProcessManagerScreen
 import com.baidaidai.rootless_store.ui.screens.ProcessDetailsScreen
 
+/** 管理进程列表和仅携带 PID 的详情路由，详情数据由各页面进入后按需加载。 */
 @Composable
 fun ProcessActivityLayout(
 
 ) {
 
     val processManagerViewModel: ProcessManagerViewModel = hiltViewModel()
-    val processDetailsViewModel: ProcessDetailsViewModel = hiltViewModel()
     var selectedProcessFilter by rememberSaveable { mutableStateOf(ProcessManagerFilter.All) }
     var selectedProcessSortOrder by rememberSaveable { mutableStateOf(ProcessManagerSortOrder.Default) }
     var processSearchQuery by rememberSaveable { mutableStateOf("") }
@@ -104,6 +106,10 @@ fun ProcessActivityLayout(
 
         NavDisplay(
             backStack = processManagerBackStack,
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
+            ),
             onBack = ::navigateBack,
             transitionSpec = {
 
@@ -131,11 +137,12 @@ fun ProcessActivityLayout(
                         contentPadding = contentPadding,
                         onProcessSelected = { selectedProcessInfo ->
 
+                            // 操作 1：从列表项取出 PID，进入详情后再查询完整信息。
                             if (processManagerBackStack.lastOrNull() == ProcessManagerScreenKey) {
 
                                 processManagerBackStack.add(
                                     ProcessDetailsScreenKey(
-                                        processInfo = selectedProcessInfo
+                                        pid = selectedProcessInfo.pid
                                     )
                                 )
 
@@ -149,8 +156,11 @@ fun ProcessActivityLayout(
 
                 entry<ProcessDetailsScreenKey> { processDetailsScreenKey ->
 
+                    // 操作 2：为当前详情页保留独立 ViewModel，按 PID 加载。
+                    val processDetailsViewModel: ProcessDetailsViewModel = hiltViewModel()
+
                     ProcessDetailsScreen(
-                        processInfo = processDetailsScreenKey.processInfo,
+                        processPid = processDetailsScreenKey.pid,
                         contentPadding = contentPadding,
                         onBack = ::navigateBack,
                         processDetailsViewModel = processDetailsViewModel

@@ -11,13 +11,15 @@ interface ProcessGateway {
     fun observeProcessesInfoList(): Flow<Result<List<ProcessInfo>, ProcessError>>
 
     /**
-     * 按需读取所选进程的详情，失败时返回进程错误。
+     * 按 PID 查询当前进程详情，供进入页面后按需加载。
      *
+     * @param processPid 详情页要加载的进程 PID。
+     * @return 当前进程详情，或服务不可用、进程退出及读取失败对应的错误。
      * @since 2026-12-06
-     * @lastModified 2026-12-06
+     * @lastModified 2026-12-22
      */
     suspend fun findProcessDetails(
-        processInfo: ProcessInfo
+        processPid: Int
     ): Result<ProcessDetails, ProcessError>
 
     suspend fun killProcessByShizuku(
