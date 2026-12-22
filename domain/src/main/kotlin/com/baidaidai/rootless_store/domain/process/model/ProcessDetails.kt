@@ -2,6 +2,7 @@ package com.baidaidai.rootless_store.domain.process.model
 
 /**
  * 进入详情页后按 PID 加载的进程信息，供页面展示及星标、运行、结束进程等操作使用。
+ * 父进程只保留 PID，点击进入对应详情页后再查询其信息。
  *
  * @property pid 当前查询的进程 PID。
  * @property processType 根据当前命令行和应用信息识别的进程类型。
@@ -12,6 +13,7 @@ package com.baidaidai.rootless_store.domain.process.model
  * @property userId 进程所属用户的 UID；无法读取时为 null。
  * @property runningTimeMillis 查询时的运行时长，单位为毫秒。
  * @property startTimeMillis 进程启动时间戳，单位为毫秒。
+ * @property parentPid 父进程 PID；无有效父进程或无法读取时为 null。
  * @since 2026-12-06
  * @lastModified 2026-12-22
  */
@@ -26,6 +28,7 @@ sealed interface ProcessDetails {
     val userId: Int?
     val runningTimeMillis: Long?
     val startTimeMillis: Long?
+    val parentPid: Int?
 
 }
 
@@ -46,7 +49,8 @@ data class AndroidProcessDetails(
     override val userName: String?,
     override val userId: Int?,
     override val runningTimeMillis: Long?,
-    override val startTimeMillis: Long?
+    override val startTimeMillis: Long?,
+    override val parentPid: Int? = null
 ) : ProcessDetails {
 
     override val processType: ProcessType = ProcessType.AndroidPackage
@@ -72,5 +76,6 @@ data class LinuxProcessDetails(
     override val userId: Int?,
     override val runningTimeMillis: Long?,
     override val startTimeMillis: Long?,
+    override val parentPid: Int? = null,
     override val processType: ProcessType = ProcessType.LinuxProcess
 ) : ProcessDetails

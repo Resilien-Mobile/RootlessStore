@@ -7,7 +7,7 @@ import com.github.michaelbull.result.Result
 import javax.inject.Inject
 
 /**
- * 在进入详情页后按 PID 查询当前进程。
+ * 在进入详情页后按 PID 查询当前进程，父进程信息留到点击进入对应页面时再加载。
  *
  * @since 2026-12-06
  * @lastModified 2026-12-22

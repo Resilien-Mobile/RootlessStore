@@ -58,10 +58,12 @@ private data class ProcessApplicationDetails(
 
 /**
  * 仅接收路由 PID，进入页面后加载当前进程详情，再加载对应应用的图标和启动入口。
+ * 父进程只展示 PID，点击后将 PPID 交给路由，由目标页面查询其详情。
  *
  * @param processPid 当前页面要查询的进程 PID。
  * @param contentPadding 外层 Scaffold 提供的内容边距。
- * @param onBack 返回进程列表。
+ * @param onBack 返回上一层详情或进程列表。
+ * @param onProcessSelected 点击父进程后，将其 PID 传给导航层。
  * @param processDetailsViewModel 当前导航条目独立持有的详情 ViewModel。
  * @since 2026-12-06
  * @lastModified 2026-12-22
@@ -71,6 +73,7 @@ fun ProcessDetailsScreen(
     processPid: Int,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
+    onProcessSelected: (Int) -> Unit,
     processDetailsViewModel: ProcessDetailsViewModel
 ) {
 
@@ -139,7 +142,7 @@ fun ProcessDetailsScreen(
 
         val applicationLaunchIntent = applicationDetails?.launchIntent
 
-        // 操作 5：使用加载后的详情绘制页面，并处理星标、运行和结束操作。
+        // 操作 5：使用加载后的详情绘制页面，并处理星标、运行、结束和父进程跳转。
         Column(
             verticalArrangement = Arrangement.spacedBy(2.dp),
             modifier = Modifier
@@ -211,6 +214,11 @@ fun ProcessDetailsScreen(
             ProcessDetailsContent(
                 processDetails = processDetails,
                 runningTimeMillis = runningTimeMillis,
+                onOpenParentProcess = {
+
+                    processDetails.parentPid?.let(onProcessSelected)
+
+                },
                 onOpenAppInfo = {
 
                     applicationPackageName?.let { packageName ->

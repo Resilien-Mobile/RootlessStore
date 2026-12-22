@@ -100,6 +100,7 @@ class ProcessGatewayImpl @Inject constructor(
 
     /**
      * 进入详情页后通过 Shizuku 按 PID 查询当前进程，识别应用信息并整理展示字段。
+     * 父进程仅保留查询结果中的 PPID，等点击进入父进程详情页后再加载。
      *
      * @param processPid 详情路由传入的进程 PID，查询时以该 PID 当前对应的进程为准。
      * @return 整理后的进程详情；服务不可用、进程退出或读取失败时返回进程错误。
@@ -187,7 +188,7 @@ class ProcessGatewayImpl @Inject constructor(
                     else -> context.getString(R.string.process_gateway_user_unavailable)
                 }
 
-                // 操作 7：组装当前进程详情。
+                // 操作 7：组装当前进程详情；Mapper 只保留有效 PPID，不查询父进程。
                 Ok(
                     value = processDetailsDto.toProcessDetails(
                         processPid = processPid,

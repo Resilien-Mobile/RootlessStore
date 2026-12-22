@@ -12,7 +12,7 @@ import com.baidaidai.rootless_store.domain.process.model.ProcessType
 object ProcessMapper {
 
     /**
-     * 将当前 PID 的查询结果和展示信息组合为详情模型。
+     * 将当前 PID 的查询结果和展示信息组合为详情模型，父进程只保留有效 PID。
      *
      * @param processPid 本次查询的进程 PID。
      * @param processType 根据当前命令行和应用信息识别的进程类型。
@@ -31,7 +31,10 @@ object ProcessMapper {
         userDisplayName: String
     ): ProcessDetails {
 
-        // 操作 1：按当前进程类型组装详情，命令行直接使用本次查询结果。
+        // 操作 1：保留有效 PPID，过滤无父进程及指向当前进程的值。
+        val processParentPid = parentPid?.takeIf { pid -> pid > 0 && pid != processPid }
+
+        // 操作 2：按当前进程类型组装详情，命令行直接使用本次查询结果。
         return when (processType) {
 
             ProcessType.AndroidPackage -> AndroidProcessDetails(
@@ -43,7 +46,8 @@ object ProcessMapper {
                 userName = userName,
                 userId = userId,
                 runningTimeMillis = runningTimeMillis,
-                startTimeMillis = startTimeMillis
+                startTimeMillis = startTimeMillis,
+                parentPid = processParentPid
             )
 
             ProcessType.LinuxProcess, ProcessType.Unknown -> LinuxProcessDetails(
@@ -56,6 +60,7 @@ object ProcessMapper {
                 userId = userId,
                 runningTimeMillis = runningTimeMillis,
                 startTimeMillis = startTimeMillis,
+                parentPid = processParentPid,
                 processType = processType
             )
 

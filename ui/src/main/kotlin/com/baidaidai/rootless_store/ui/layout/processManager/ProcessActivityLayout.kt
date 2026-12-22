@@ -38,7 +38,7 @@ fun ProcessActivityLayout(
     val currentProcessDestination = processManagerBackStack.lastOrNull()
 
     /**
-     * 返回进程列表，保留导航栈中的根页面。
+     * 返回上一层进程详情或进程列表，保留导航栈中的根页面。
      *
      * @since 2026-12-12
      * @lastModified 2026-12-12
@@ -156,13 +156,25 @@ fun ProcessActivityLayout(
 
                 entry<ProcessDetailsScreenKey> { processDetailsScreenKey ->
 
-                    // 操作 2：为当前详情页保留独立 ViewModel，按 PID 加载。
+                    // 操作 2：为当前详情页保留独立 ViewModel，父子页面分别按 PID 加载。
                     val processDetailsViewModel: ProcessDetailsViewModel = hiltViewModel()
 
                     ProcessDetailsScreen(
                         processPid = processDetailsScreenKey.pid,
                         contentPadding = contentPadding,
                         onBack = ::navigateBack,
+                        onProcessSelected = { parentPid ->
+
+                            // 操作 3：点击父进程后只传递 PPID，由目标页面懒加载其详情。
+                            if (processManagerBackStack.lastOrNull() == processDetailsScreenKey &&
+                                parentPid > 0 && parentPid != processDetailsScreenKey.pid
+                            ) {
+                                processManagerBackStack.add(
+                                    ProcessDetailsScreenKey(pid = parentPid)
+                                )
+                            }
+
+                        },
                         processDetailsViewModel = processDetailsViewModel
                     )
 

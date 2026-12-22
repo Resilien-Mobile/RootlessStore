@@ -152,7 +152,6 @@
     <string name="process_details_running_time">運行時間</string>
     <string name="process_details_start_time">啟動時間</string>
     <string name="process_details_parent">父處理程序</string>
-    <string name="process_details_parent_placeholder">稍後提供</string>
     <string name="process_details_unavailable">無法取得</string>
     <string name="process_details_unsupported">目前的處理程序不受支援</string>
     <string name="process_details_app_info">應用程式資訊</string>

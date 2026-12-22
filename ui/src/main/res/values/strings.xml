@@ -156,7 +156,6 @@
     <string name="process_details_running_time">Running time</string>
     <string name="process_details_start_time">Start time</string>
     <string name="process_details_parent">Parent process</string>
-    <string name="process_details_parent_placeholder">Coming later</string>
     <string name="process_details_unavailable">Unavailable</string>
     <string name="process_details_unsupported">This process is not supported</string>
     <string name="process_details_app_info">App info</string>
