@@ -249,6 +249,11 @@ fun AssistantSetupActivityLayout(
                     rootlessStoreBackTransition()
 
                 },
+                predictivePopTransitionSpec = {
+
+                    rootlessStoreBackTransition()
+
+                },
                 entryProvider = entryProvider {
                     entry<AssistantSetupWelcomeKey> {
                         AssistantSetupWelcomePage()

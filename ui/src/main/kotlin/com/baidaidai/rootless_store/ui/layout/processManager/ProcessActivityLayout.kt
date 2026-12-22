@@ -115,6 +115,11 @@ fun ProcessActivityLayout(
                 rootlessStoreBackTransition()
 
             },
+            predictivePopTransitionSpec = {
+
+                rootlessStoreBackTransition()
+
+            },
             entryProvider = entryProvider {
 
                 entry<ProcessManagerScreenKey> {

@@ -425,6 +425,11 @@ fun RootlessStoreNavigationScaffold(
                     rootlessStoreBackTransition()
 
                 },
+                predictivePopTransitionSpec = {
+
+                    rootlessStoreBackTransition()
+
+                },
                 entryProvider = entryProvider {
                     entry<HomeScreenKey>{
                         HomeScreen(
