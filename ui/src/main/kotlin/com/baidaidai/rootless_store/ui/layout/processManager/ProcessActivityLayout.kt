@@ -17,6 +17,8 @@ import com.baidaidai.rootless_store.ui.model.ProcessManagerViewModel
 import com.baidaidai.rootless_store.ui.model.ProcessDetailsViewModel
 import com.baidaidai.rootless_store.ui.navigation.model.ProcessDetailsScreenKey
 import com.baidaidai.rootless_store.ui.navigation.model.ProcessManagerScreenKey
+import com.baidaidai.rootless_store.ui.navigation.rootlessStoreBackTransition
+import com.baidaidai.rootless_store.ui.navigation.rootlessStoreForwardTransition
 import com.baidaidai.rootless_store.ui.screens.ProcessManagerScreen
 import com.baidaidai.rootless_store.ui.screens.ProcessDetailsScreen
 
@@ -103,6 +105,21 @@ fun ProcessActivityLayout(
         NavDisplay(
             backStack = processManagerBackStack,
             onBack = ::navigateBack,
+            transitionSpec = {
+
+                rootlessStoreForwardTransition()
+
+            },
+            popTransitionSpec = {
+
+                rootlessStoreBackTransition()
+
+            },
+            predictivePopTransitionSpec = {
+
+                rootlessStoreBackTransition()
+
+            },
             entryProvider = entryProvider {
 
                 entry<ProcessManagerScreenKey> {

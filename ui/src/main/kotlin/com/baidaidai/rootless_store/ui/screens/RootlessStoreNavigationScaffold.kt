@@ -49,6 +49,8 @@ import com.baidaidai.rootless_store.ui.navigation.model.SettingScreenKey
 import com.baidaidai.rootless_store.ui.navigation.model.ShellScreenKey
 import com.baidaidai.rootless_store.ui.navigation.model.SourceScreenKey
 import com.baidaidai.rootless_store.ui.navigation.model.ThirdPartyNotificationScreenKey
+import com.baidaidai.rootless_store.ui.navigation.rootlessStoreBackTransition
+import com.baidaidai.rootless_store.ui.navigation.rootlessStoreForwardTransition
 import com.baidaidai.rootless_store.ui.adaptive.RootlessStoreWindowSize
 import com.baidaidai.rootless_store.ui.components.codeBrickScreen.CodeBrickScreenNecessaryComponents
 import com.baidaidai.rootless_store.ui.components.executeScreen.ExecuteScreenNecessaryComponents
@@ -413,6 +415,21 @@ fun RootlessStoreNavigationScaffold(
 
             NavDisplay(
                 backStack = navigationBackStack,
+                transitionSpec = {
+
+                    rootlessStoreForwardTransition()
+
+                },
+                popTransitionSpec = {
+
+                    rootlessStoreBackTransition()
+
+                },
+                predictivePopTransitionSpec = {
+
+                    rootlessStoreBackTransition()
+
+                },
                 entryProvider = entryProvider {
                     entry<HomeScreenKey>{
                         HomeScreen(

@@ -6,13 +6,6 @@ import com.baidaidai.rootless_store.core.i18n.icuString
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +37,8 @@ import com.baidaidai.rootless_store.ui.components.assistantSetup.AssistantSetupT
 import com.baidaidai.rootless_store.ui.components.assistantSetup.AssistantSetupSummaryPage
 import com.baidaidai.rootless_store.ui.components.assistantSetup.AssistantSetupWelcomePage
 import com.baidaidai.rootless_store.ui.model.AssistantSetupViewModel
+import com.baidaidai.rootless_store.ui.navigation.rootlessStoreBackTransition
+import com.baidaidai.rootless_store.ui.navigation.rootlessStoreForwardTransition
 import kotlinx.serialization.Serializable
 import kotlinx.coroutines.delay
 
@@ -246,12 +241,17 @@ fun AssistantSetupActivityLayout(
                     .fillMaxSize(),
                 transitionSpec = {
 
-                    assistantSetupForwardTransition()
+                    rootlessStoreForwardTransition()
 
                 },
                 popTransitionSpec = {
 
-                    assistantSetupBackTransition()
+                    rootlessStoreBackTransition()
+
+                },
+                predictivePopTransitionSpec = {
+
+                    rootlessStoreBackTransition()
 
                 },
                 entryProvider = entryProvider {
@@ -286,69 +286,5 @@ fun AssistantSetupActivityLayout(
         )
 
     }
-
-}
-
-/**
- * 构造引导页面前进时的滑动与淡入淡出过渡。
- *
- * @since 2026-12-03
- * @lastModified 2026-12-03
- */
-private fun assistantSetupForwardTransition(): ContentTransform {
-
-    return (
-        slideInHorizontally(
-            animationSpec = tween(durationMillis = 300)
-        ) { fullWidth ->
-
-            fullWidth / 5
-
-        } + fadeIn(
-            animationSpec = tween(durationMillis = 300)
-        )
-    ) togetherWith (
-        slideOutHorizontally(
-            animationSpec = tween(durationMillis = 300)
-        ) { fullWidth ->
-
-            -fullWidth / 8
-
-        } + fadeOut(
-            animationSpec = tween(durationMillis = 220)
-        )
-    )
-
-}
-
-/**
- * 构造引导页面返回时的滑动与淡入淡出过渡。
- *
- * @since 2026-12-03
- * @lastModified 2026-12-03
- */
-private fun assistantSetupBackTransition(): ContentTransform {
-
-    return (
-        slideInHorizontally(
-            animationSpec = tween(durationMillis = 300)
-        ) { fullWidth ->
-
-            -fullWidth / 5
-
-        } + fadeIn(
-            animationSpec = tween(durationMillis = 300)
-        )
-    ) togetherWith (
-        slideOutHorizontally(
-            animationSpec = tween(durationMillis = 300)
-        ) { fullWidth ->
-
-            fullWidth / 8
-
-        } + fadeOut(
-            animationSpec = tween(durationMillis = 220)
-        )
-    )
 
 }
