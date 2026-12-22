@@ -61,7 +61,7 @@ class ProcProcessScannerUserServiceGatewayImpl @Inject constructor(
         )
             .processNameSuffix("proc_process_scanner")
             .tag("proc_process_scanner_service")
-            .version(5)
+            .version(7)
             .daemon(true)
 
         Shizuku.bindUserService(args, procProcessScannerConnectionObject)

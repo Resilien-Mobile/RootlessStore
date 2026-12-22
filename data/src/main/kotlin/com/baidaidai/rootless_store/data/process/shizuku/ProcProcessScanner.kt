@@ -92,21 +92,27 @@ class ProcProcessScanner @Keep constructor(
     }
 
     /**
-     * 按需读取进程命令、用户及启动时间，无法读取的字段保留为空。
+     * 依次读取 /proc/<pid> 中的命令行、UID、父进程 PID 和启动时刻，
+     * 根据 UID 查询用户名，并将启动时刻换算为运行时长和启动时间。
      *
+     * 各项信息独立读取，某项读取失败时仅将对应字段保留为空。
+     *
+     * @param processPid 要查询的进程 PID。
+     * @return 进程详情；进程目录不存在时返回 null。
      * @since 2026-12-06
-     * @lastModified 2026-12-06
+     * @lastModified 2026-12-22
      */
     override fun findProcessDetails(
         processPid: Int
     ): ProcProcessDetailsDto? {
 
+        // 操作 1：确认 /proc/<pid> 目录存在，进程已退出时直接返回。
         val processDirectory = File("/proc", processPid.toString())
         if (!processDirectory.isDirectory) {
             return null
         }
 
-        // 读取命令和进程所属用户。
+        // 操作 2：读取 cmdline，将参数之间的空字符替换为空格，得到完整命令行。
         val command = runCatching {
 
             File(processDirectory, "cmdline")
@@ -116,6 +122,8 @@ class ProcProcessScanner @Keep constructor(
                 .takeIf { processCommand -> processCommand.isNotBlank() }
 
         }.getOrNull()
+
+        // 操作 3：读取 status 的 Uid 行，取第一个值作为进程所属用户的 UID。
         val userId = runCatching {
 
             File(processDirectory, "status")
@@ -132,6 +140,8 @@ class ProcProcessScanner @Keep constructor(
                 }
 
         }.getOrNull()
+
+        // 操作 4：调用 id -nu，将 UID 转换为用户名；查询失败时保留 UID。
         val userName = userId?.let { processUserId ->
 
             runCatching {
@@ -158,44 +168,70 @@ class ProcProcessScanner @Keep constructor(
 
         }
 
-        // stat 的第 22 项是启动时刻，以系统时钟节拍表示。
-        val processStartTicks = runCatching {
+        // 操作 5：读取 stat 的第 4 项 PPID，获取父进程 PID。
+        // 第 2 项进程名称可以包含空格和括号，最后一个右括号后从第 3 项开始，PPID 对应索引 1。
+        val parentPid = runCatching {
 
             File(processDirectory, "stat")
                 .readText()
-                .substringAfterLast(delimiter = ')')
+                .substringAfterLast(delimiter = ')', missingDelimiterValue = "")
+                .trim()
+                .split(regex = Regex("\\s+"))
+                .getOrNull(index = 1)
+                ?.toIntOrNull()
+                ?.takeIf { processParentPid -> processParentPid >= 0 }
+
+        }.getOrNull()
+
+        // 操作 6：单独读取 stat 的第 22 项 starttime，获取从开机到进程启动经过的时钟节拍数。
+        // 同样跳过进程名称，从第 3 项开始计数后，starttime 对应索引 19。
+        val processStartClockTicks = runCatching {
+
+            File(processDirectory, "stat")
+                .readText()
+                .substringAfterLast(delimiter = ')', missingDelimiterValue = "")
                 .trim()
                 .split(regex = Regex("\\s+"))
                 .getOrNull(index = 19)
                 ?.toLongOrNull()
 
         }.getOrNull()
+
+        // 操作 7：查询系统每秒的时钟节拍数，供启动时刻换算使用。
         val clockTicksPerSecond = runCatching {
 
             Os.sysconf(OsConstants._SC_CLK_TCK)
 
         }.getOrNull()?.takeIf { clockTicks -> clockTicks > 0 }
-        val elapsedRealtimeMillis = SystemClock.elapsedRealtime()
-        val processStartElapsedMillis = if (processStartTicks != null && clockTicksPerSecond != null) {
-            processStartTicks * 1_000L / clockTicksPerSecond
+
+        // 操作 8：将启动时刻的节拍数换算为“开机后多少毫秒启动”。
+        val processStartElapsedMillis = if (processStartClockTicks != null && clockTicksPerSecond != null) {
+            processStartClockTicks * 1_000L / clockTicksPerSecond
         } else {
             null
         }
+
+        // 操作 9：用当前开机时长减去进程启动时刻，得到运行时长。
+        val elapsedRealtimeMillis = SystemClock.elapsedRealtime()
         val runningTimeMillis = processStartElapsedMillis
             ?.let { startElapsedMillis -> elapsedRealtimeMillis - startElapsedMillis }
             ?.takeIf { runningTime -> runningTime >= 0 }
+
+        // 操作 10：用当前时间减去运行时长，得到可用于日期展示的启动时间戳。
         val startTimeMillis = runningTimeMillis?.let { runningTime ->
 
             System.currentTimeMillis() - runningTime
 
         }
 
+        // 操作 11：组装当前进程详情 DTO；父进程只返回 PPID，供点击路由后按需查询。
         return ProcProcessDetailsDto(
             cmdLine = command,
             userName = userName,
             userId = userId,
             runningTimeMillis = runningTimeMillis,
-            startTimeMillis = startTimeMillis
+            startTimeMillis = startTimeMillis,
+            parentPid = parentPid
         )
 
     }

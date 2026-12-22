@@ -152,7 +152,6 @@
     <string name="process_details_running_time">运行时长</string>
     <string name="process_details_start_time">启动时间</string>
     <string name="process_details_parent">父进程</string>
-    <string name="process_details_parent_placeholder">稍后提供</string>
     <string name="process_details_unavailable">不可用</string>
     <string name="process_details_unsupported">当前进程不受支持</string>
     <string name="process_details_app_info">应用信息</string>
