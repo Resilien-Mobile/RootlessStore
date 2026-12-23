@@ -69,6 +69,7 @@ dependencies {
 
     // kotlin-result
     implementation("com.michael-bull.kotlin-result:kotlin-result:2.3.1")
+    implementation("com.michael-bull.kotlin-result:kotlin-result-coroutines:2.3.1")
 
     // bouncy castle
     implementation("org.bouncycastle:bcprov-jdk18on:1.86")  // 基础密码学算法
