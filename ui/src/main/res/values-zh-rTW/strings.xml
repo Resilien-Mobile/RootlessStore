@@ -329,6 +329,16 @@
     <string name="setting_screen_top_app_bar_back_content_description">返回</string>
 
     <!-- Setting Screen: Sections -->
+    <string name="setting_screen_intelligent_section_title">智慧</string>
+    <string name="setting_screen_assistant_provider">提供商</string>
+    <string name="setting_screen_assistant_locally">本機</string>
+    <string name="setting_screen_assistant_custom">自訂</string>
+    <string name="setting_screen_assistant_api_key_placeholder">點擊輸入 API 金鑰</string>
+    <string name="setting_screen_assistant_api_key_show">顯示 API 金鑰</string>
+    <string name="setting_screen_assistant_api_key_submit_button">提交</string>
+    <string name="setting_screen_assistant_endpoint_placeholder">推論端點</string>
+    <string name="setting_screen_assistant_model_placeholder">模型名稱</string>
+
     <string name="setting_screen_section_general_title">一般</string>
     <string name="setting_screen_section_source_title">來源</string>
     <string name="setting_screen_section_permission_title">權限</string>

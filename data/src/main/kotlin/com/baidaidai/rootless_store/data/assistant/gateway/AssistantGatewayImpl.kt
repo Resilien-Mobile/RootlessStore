@@ -1,7 +1,7 @@
 package com.baidaidai.rootless_store.data.assistant.gateway
 
-import com.baidaidai.rootless_store.data.assistant.model.AssistantApi
-import com.baidaidai.rootless_store.data.assistant.mapper.LlmMapper.toShellCommand
+import com.baidaidai.rootless_store.data.assistant.mapper.LlmMapper.toAssistantResponse
+import com.baidaidai.rootless_store.data.assistant.model.assistant.AssistantApi
 import com.baidaidai.rootless_store.domain.assistant.error.AssistantError
 import com.baidaidai.rootless_store.domain.assistant.model.AssistantResponse
 import com.github.michaelbull.result.Result
@@ -14,22 +14,28 @@ class AssistantGatewayImpl @Inject constructor(
     private val assistantApi: AssistantApi
 ) {
 
-    @Synchronized
-    fun resolveUnmaskedResponse(
+    suspend fun resolveUnmaskedResponse(
         prompt: String
-    ): Result<String, AssistantError> = assistantApi.resolveUnmaskedResponse(
-        prompt = prompt
-    )
+    ): Result<String, AssistantError> {
 
-    @Synchronized
-    fun resolveMaskedResponse(
+        return assistantApi.resolveUnmaskedResponse(
+            prompt = prompt
+        )
+
+    }
+
+    suspend fun resolveMaskedResponse(
         prompt: String
-    ): Result<AssistantResponse, AssistantError> = assistantApi
-        .resolveMaskedResponse(prompt = prompt)
-        .map { shellCommandDto ->
-            shellCommandDto.toShellCommand()
-        }
+    ): Result<AssistantResponse, AssistantError> {
 
+        return assistantApi
+            .resolveMaskedResponse(
+                prompt = prompt
+            )
+            .map { assistantDto ->
+                assistantDto.toAssistantResponse()
+            }
 
+    }
 
 }

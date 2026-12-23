@@ -3,6 +3,8 @@ package com.baidaidai.rootless_store.data.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.baidaidai.rootless_store.data.assistant.database.AssistantProviderDao
+import com.baidaidai.rootless_store.data.assistant.database.AssistantProviderEntity
 import com.baidaidai.rootless_store.data.codebrick.database.CodeBrickDao
 import com.baidaidai.rootless_store.data.codebrick.database.CodeBrickEntity
 import com.baidaidai.rootless_store.data.signature.database.CaCertificateDao
@@ -36,7 +38,8 @@ import com.baidaidai.rootless_store.data.source.database.PluginSourceEntity
         NotificationPreferenceEntity::class,
         CodeBrickEntity::class,
         CaCertificateEntity::class,
-        PinnedProcessEntity::class
+        PinnedProcessEntity::class,
+        AssistantProviderEntity::class
         // 其它表也一起加进来
     ],
     version = 7,
@@ -54,6 +57,7 @@ abstract class RootlessStoreDatabase : RoomDatabase() {
     abstract fun codeBrickDao(): CodeBrickDao
     abstract fun caCertificateDao(): CaCertificateDao
     abstract fun pinnedProcessDao(): PinnedProcessDao
+    abstract fun assistantProviderDao(): AssistantProviderDao
 
     // 其它 DAO 也在这里暴露
 }

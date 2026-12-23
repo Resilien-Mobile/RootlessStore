@@ -2,6 +2,7 @@ package com.baidaidai.rootless_store.data.di
 
 import android.content.Context
 import androidx.room.Room
+import com.baidaidai.rootless_store.data.assistant.database.AssistantProviderDatabaseCallback
 import com.baidaidai.rootless_store.data.database.RootlessStoreDatabase
 import com.baidaidai.rootless_store.data.database.migration.MIGRATION_1_2
 import com.baidaidai.rootless_store.data.database.migration.MIGRATION_2_3
@@ -30,6 +31,7 @@ object DatabaseHiltModule {
             klass = RootlessStoreDatabase::class.java,
             name = "RootlessStoreDataBase"
         )
+            .addCallback(AssistantProviderDatabaseCallback)
             .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
             .build()
     }

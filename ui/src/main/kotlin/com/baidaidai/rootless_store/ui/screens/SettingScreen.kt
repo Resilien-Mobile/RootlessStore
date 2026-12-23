@@ -13,11 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -33,13 +33,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.baidaidai.rootless_store.ui.R
-import com.baidaidai.rootless_store.ui.model.RootlessStoreSettingScreenViewModel
-import androidx.core.net.toUri
-import com.baidaidai.rootless_store.ui.components.settingScreen.SettingScreenListItemDefault
+import com.baidaidai.rootless_store.ui.components.settingScreen.AssistantSettingsGroup
 import com.baidaidai.rootless_store.ui.components.settingScreen.SettingScreenAboutAlertDialogContent
+import com.baidaidai.rootless_store.ui.components.settingScreen.SettingScreenListItemDefault
 import com.baidaidai.rootless_store.ui.components.settingScreen.SettingScreenListItemPermission
+import com.baidaidai.rootless_store.ui.model.RootlessStoreSettingScreenViewModel
 import kotlinx.coroutines.launch
 
 
@@ -68,6 +69,61 @@ fun SettingScreen(
             bottom = contentPaddingValues.calculateBottomPadding()
         )
     ) {
+        // 智能设置
+        item {
+            Text(
+                modifier = Modifier
+                    .padding(6.dp),
+                text = stringResource(R.string.setting_screen_intelligent_section_title),
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+        item {
+            // 配置项滚出 LazyColumn 后会被回收，重新显示时从提供商仓库读取已提交的配置。
+            val assistantSelection by settingScreenViewModel.assistantProviderConfig.collectAsState()
+            val currentAssistantSelection = assistantSelection
+            if (currentAssistantSelection != null) {
+                AssistantSettingsGroup(
+                    assistantProvider = currentAssistantSelection.assistantProvider,
+                    savedApiKey = currentAssistantSelection.apiKey,
+                    savedAssistantEndpoint = currentAssistantSelection.endpoint,
+                    savedAssistantModelName = currentAssistantSelection.modelName,
+                    settingScreenUiState = settingScreenUiState,
+                    onAssistantProviderSelected = { selectedAssistantProvider ->
+                        settingScreenViewModel.syncAssistantProvider(
+                            provider = selectedAssistantProvider
+                        )
+                    },
+                    onAssistantConfigSubmit = { apiKey, endpoint, modelName, onComplete ->
+                        settingScreenViewModel.syncAssistantProviderConfig(
+                            assistantProvider = currentAssistantSelection.assistantProvider,
+                            apiKey = apiKey,
+                            endpoint = endpoint,
+                            modelName = modelName,
+                            onComplete = onComplete
+                        )
+                    },
+                    onMenuExpandedChange = { isExpanded ->
+                        settingScreenViewModel.syncMenuExpanded(
+                            isExpanded = isExpanded
+                        )
+                    },
+                    onApiKeyFocusedChange = { isFocused ->
+                        settingScreenViewModel.syncApiKeyFocused(
+                            isFocused = isFocused
+                        )
+                    },
+                    onApiKeyVisibleChange = { isVisible ->
+                        settingScreenViewModel.syncApiKeyVisible(
+                            isVisible = isVisible
+                        )
+                    }
+                )
+            }
+        }
+        item {
+            Spacer(modifier = Modifier.height(12.dp))
+        }
         item {
             Text(
                 modifier = Modifier

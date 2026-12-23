@@ -5,7 +5,7 @@ import com.baidaidai.rootless_store.domain.assistant.model.AssistantResponse
 
 object LlmMapper {
 
-    fun AssistantDto.toShellCommand(): AssistantResponse {
+    fun AssistantDto.toAssistantResponse(): AssistantResponse {
         return AssistantResponse(
             status = assistantJudgeStatus,
             shellCode = shellCode
