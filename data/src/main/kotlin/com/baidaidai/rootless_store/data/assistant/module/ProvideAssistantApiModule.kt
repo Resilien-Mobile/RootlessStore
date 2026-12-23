@@ -18,10 +18,21 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Provider
 import javax.inject.Singleton
 
+/**
+ * 提供统一的 AssistantApi 路由和本地引擎管理器。
+ *
+ * @lastModified 2026-12-23
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object ProvideAssistantApiModule {
 
+    /**
+     * 提供随配置切换的推理入口；每次请求按需取得当前提供商的实现。
+     *
+     * @return 本地与远端共用的推理接口。
+     * @lastModified 2026-12-23
+     */
     @Provides
     @Singleton
     fun provideAssistantApi(
@@ -36,14 +47,8 @@ object ProvideAssistantApiModule {
             prompt: String
         ): Result<String, AssistantError> {
 
-            val remoteAssistantApi = getAssistantApi()
-            if (remoteAssistantApi == null) {
-                return locally.get().resolveUnmaskedResponse(
-                    prompt = prompt
-                )
-            }
-
-            return remoteAssistantApi.resolveUnmaskedResponse(
+            // 操作 1：按当前配置选择实现，并通过统一接口生成文本答复。
+            return getAssistantApi().resolveUnmaskedResponse(
                 prompt = prompt
             )
 
@@ -53,25 +58,24 @@ object ProvideAssistantApiModule {
             prompt: String
         ): Result<AssistantDto, AssistantError> {
 
-            val remoteAssistantApi = getAssistantApi()
-            if (remoteAssistantApi == null) {
-                return locally.get().resolveMaskedResponse(
-                    prompt = prompt
-                )
-            }
-
-            return remoteAssistantApi.resolveMaskedResponse(
+            // 操作 1：按当前配置选择实现，并通过统一接口生成结构化命令。
+            return getAssistantApi().resolveMaskedResponse(
                 prompt = prompt
             )
 
         }
 
-        private fun getAssistantApi(): AssistantApi? {
+        /**
+         * 按本次请求开始时的配置取得推理实现，本地和远端均返回同一个接口类型。
+         *
+         * @return 当前选择的提供商实现。
+         * @lastModified 2026-12-23
+         */
+        private fun getAssistantApi(): AssistantApi {
 
-            // 每次识别读取当前配置，使单例注入后仍可切换提供商。
-            // 仅选择本地时返回 null，远端请求失败时直接返回错误。
+            // 操作 1：每次请求重新读取配置，仅实例化当前选择的提供商。
             return when (settings.getAssistantProvider()) {
-                AssistantProvider.LOCALLY -> null
+                AssistantProvider.LOCALLY -> locally.get()
                 AssistantProvider.OPEN_AI -> openAi.get()
                 AssistantProvider.DEEP_SEEK -> deepSeek.get()
                 AssistantProvider.CUSTOM -> customOpenAi.get()
@@ -80,6 +84,11 @@ object ProvideAssistantApiModule {
         }
     }
 
+    /**
+     * 复用本地推理的单例管理引擎，使初始化和释放操作作用于同一个本地实现。
+     *
+     * @lastModified 2026-12-23
+     */
     @Provides
     @Singleton
     fun provideEngineManager(

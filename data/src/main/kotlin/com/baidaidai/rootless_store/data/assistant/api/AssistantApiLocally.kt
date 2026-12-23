@@ -9,7 +9,7 @@ import com.baidaidai.rootless_store.domain.fileSystem.gateway.AndroidFileSystemD
 import com.baidaidai.rootless_store.domain.fileSystem.gateway.AndroidFileSystemSearchOperatorGateway
 import com.baidaidai.rootless_store.data.assistant.api.dto.AssistantDto
 import com.baidaidai.rootless_store.data.assistant.model.AssistantPrompts
-import com.baidaidai.rootless_store.data.assistant.model.AssistantApi
+import com.baidaidai.rootless_store.data.assistant.model.assistant.AssistantApi
 import com.baidaidai.rootless_store.data.assistant.model.EngineManager
 import com.baidaidai.rootless_store.domain.assistant.error.AssistantError
 import com.baidaidai.rootless_store.domain.assistant.model.AssistantEngineStatus
@@ -35,7 +35,9 @@ import com.google.ai.edge.litertlm.ThinkingConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
@@ -64,189 +66,220 @@ class LocallyLiteRTApi @Inject constructor(
     @Volatile
     override var engine: Engine? = null
 
-    @Synchronized
-    override fun resolveUnmaskedResponse(
+    /**
+     * 在 IO 线程执行本地文本推理，并与引擎初始化、释放操作共用实例锁。
+     *
+     * @param prompt 用户输入的推理请求。
+     * @return 本地模型的纯文本答复或输入、引擎错误。
+     * @lastModified 2026-12-23
+     */
+    override suspend fun resolveUnmaskedResponse(
         prompt: String
-    ): Result<String, AssistantError> {
-        if (prompt.isBlank()) {
-            return Err(
+    ): Result<String, AssistantError> = withContext(Dispatchers.IO) {
+
+        // 操作 1：切换到 IO 线程后串行访问引擎，沿用同步生命周期方法使用的实例锁。
+        synchronized(this@LocallyLiteRTApi) {
+            // 操作 2：检查输入，空请求直接返回已有错误。
+            if (prompt.isBlank()) {
+                return@withContext Err(
+                    AssistantError(
+                        errorMessage = context.getString(R.string.assistant_api_prompt_required_title),
+                        errorCompanion = context.getString(R.string.assistant_api_prompt_required_description)
+                    )
+                )
+            }
+
+            // 操作 3：在实例锁内按需初始化引擎，并取得本次推理使用的引擎。
+            if (engine == null) {
+                initializeLlmEngine().getOrElse { assistantError ->
+                    return@withContext Err(assistantError)
+                }
+            }
+
+            val engine = engine ?: return@withContext Err(
                 AssistantError(
-                    errorMessage = context.getString(R.string.assistant_api_prompt_required_title),
-                    errorCompanion = context.getString(R.string.assistant_api_prompt_required_description)
+                    errorMessage = context.getString(R.string.assistant_api_engine_unavailable_title),
+                    errorCompanion = context.getString(R.string.assistant_api_engine_unavailable_description)
                 )
             )
-        }
 
-        if (engine == null) {
-            initializeLlmEngine().getOrElse { assistantError ->
-                return Err(assistantError)
-            }
-        }
-
-        val engine = engine ?: return Err(
-            AssistantError(
-                errorMessage = context.getString(R.string.assistant_api_engine_unavailable_title),
-                errorCompanion = context.getString(R.string.assistant_api_engine_unavailable_description)
-            )
-        )
-
-        engine.createConversation(
-            conversationConfig = ConversationConfig(
-                systemInstruction = Contents.of(AssistantPrompts.UNMASKED_DEBUG_INSTRUCTION),
-                samplerConfig = SamplerConfig(
-                    topK = 1,
-                    topP = 1.0,
-                    temperature = 0.0,
-                ),
-                channels = listOf(
-                    Channel(
-                        channelName = "thought",
-                        start = "<think>\n",
-                        end = "\n</think>",
+            // 操作 4：按当前输出模式创建会话，并在请求结束后自动关闭会话。
+            engine.createConversation(
+                conversationConfig = ConversationConfig(
+                    systemInstruction = Contents.of(AssistantPrompts.UNMASKED_DEBUG_INSTRUCTION),
+                    samplerConfig = SamplerConfig(
+                        topK = 1,
+                        topP = 1.0,
+                        temperature = 0.0,
                     ),
-                ),
-                thinkingConfig = ThinkingConfig(
-                    enableThinking = false,
-                    thinkingTokenBudget = 0
-                ),
-                maxOutputToken = 128,
-                enableResponseFormat = false
-            )
-        ).use { llmConversation ->
-
-            Log.d(
-                "JSON_SCHEMA",
-                Json.encodeToString(AssistantDto.getShellCommandSchema())
-            )
-
-            val conversationMessage = llmConversation
-                .sendMessage(
-                    message = Message.user(prompt),
-                    maxOutputToken = 128,
+                    channels = listOf(
+                        Channel(
+                            channelName = "thought",
+                            start = "<think>\n",
+                            end = "\n</think>",
+                        ),
+                    ),
                     thinkingConfig = ThinkingConfig(
                         enableThinking = false,
                         thinkingTokenBudget = 0
-                    )
+                    ),
+                    maxOutputToken = 128,
+                    enableResponseFormat = false
+                )
+            ).use { llmConversation ->
+
+                Log.d(
+                    "JSON_SCHEMA",
+                    Json.encodeToString(AssistantDto.getShellCommandSchema())
                 )
 
-            val rawResponseJson = stripThinkMarkers(
-                text = conversationMessage.toString()
-            )
+                // 操作 5：执行阻塞推理，整个调用期间持有实例锁，避免引擎被并发释放。
+                val conversationMessage = llmConversation
+                    .sendMessage(
+                        message = Message.user(prompt),
+                        maxOutputToken = 128,
+                        thinkingConfig = ThinkingConfig(
+                            enableThinking = false,
+                            thinkingTokenBudget = 0
+                        )
+                    )
 
-            return Ok(
-                value = rawResponseJson
-            )
+                // 操作 6：清理思考标记，并按当前输出模式整理返回结果。
+                val rawResponseJson = stripThinkMarkers(
+                    text = conversationMessage.toString()
+                )
 
+                return@withContext Ok(
+                    value = rawResponseJson
+                )
+
+            }
         }
+
     }
 
-
-    @Synchronized
-    override fun resolveMaskedResponse(
+    /**
+     * 在 IO 线程执行本地结构化推理，串行使用引擎并整理命令结果。
+     *
+     * @param prompt 用户输入的推理请求。
+     * @return 本地模型生成的结构化命令结果或输入、引擎错误。
+     * @lastModified 2026-12-23
+     */
+    override suspend fun resolveMaskedResponse(
         prompt: String
-    ): Result<AssistantDto, AssistantError> {
-        if (prompt.isBlank()) {
-            return Err(
+    ): Result<AssistantDto, AssistantError> = withContext(Dispatchers.IO) {
+
+        // 操作 1：切换到 IO 线程后串行访问引擎，沿用同步生命周期方法使用的实例锁。
+        synchronized(this@LocallyLiteRTApi) {
+            // 操作 2：检查输入，空请求直接返回已有错误。
+            if (prompt.isBlank()) {
+                return@withContext Err(
+                    AssistantError(
+                        errorMessage = context.getString(R.string.assistant_api_prompt_required_title),
+                        errorCompanion = context.getString(R.string.assistant_api_prompt_required_description)
+                    )
+                )
+            }
+
+            // 操作 3：在实例锁内按需初始化引擎，并取得本次推理使用的引擎。
+            if (engine == null) {
+                initializeLlmEngine().getOrElse { assistantError ->
+                    return@withContext Err(assistantError)
+                }
+            }
+
+            val engine = engine ?: return@withContext Err(
                 AssistantError(
-                    errorMessage = context.getString(R.string.assistant_api_prompt_required_title),
-                    errorCompanion = context.getString(R.string.assistant_api_prompt_required_description)
+                    errorMessage = context.getString(R.string.assistant_api_engine_unavailable_title),
+                    errorCompanion = context.getString(R.string.assistant_api_engine_unavailable_description)
                 )
             )
-        }
 
-        if (engine == null) {
-            initializeLlmEngine().getOrElse { assistantError ->
-                return Err(assistantError)
-            }
-        }
-
-        val engine = engine ?: return Err(
-            AssistantError(
-                errorMessage = context.getString(R.string.assistant_api_engine_unavailable_title),
-                errorCompanion = context.getString(R.string.assistant_api_engine_unavailable_description)
-            )
-        )
-
-        engine.createConversation(
-            conversationConfig = ConversationConfig(
-                systemInstruction = Contents.of(AssistantPrompts.SYSTEM_INSTRUCTION),
-                samplerConfig = SamplerConfig(
-                    topK = 1,
-                    topP = 1.0,
-                    temperature = 0.0,
-                ),
-                channels = listOf(
-                    Channel(
-                        channelName = "thought",
-                        start = "<think>\n",
-                        end = "\n</think>",
+            // 操作 4：按当前输出模式创建会话，并在请求结束后自动关闭会话。
+            engine.createConversation(
+                conversationConfig = ConversationConfig(
+                    systemInstruction = Contents.of(AssistantPrompts.SYSTEM_INSTRUCTION),
+                    samplerConfig = SamplerConfig(
+                        topK = 1,
+                        topP = 1.0,
+                        temperature = 0.0,
                     ),
-                ),
-                thinkingConfig = ThinkingConfig(
-                    enableThinking = false,
-                    thinkingTokenBudget = 0
-                ),
-                maxOutputToken = 128,
-                enableResponseFormat = true,
-            )
-        ).use { llmConversation ->
-
-            Log.d(
-                "JSON_SCHEMA",
-                Json.encodeToString(AssistantDto.getShellCommandSchema())
-            )
-
-            val conversationMessage = llmConversation
-                .sendMessage(
-                    message = Message.user(prompt),
-                    maxOutputToken = 128,
+                    channels = listOf(
+                        Channel(
+                            channelName = "thought",
+                            start = "<think>\n",
+                            end = "\n</think>",
+                        ),
+                    ),
                     thinkingConfig = ThinkingConfig(
                         enableThinking = false,
                         thinkingTokenBudget = 0
                     ),
-                    responseFormat = ResponseFormat.json(
-                        Json.encodeToString(
-                            value = AssistantDto.getShellCommandSchema()
-                        )
-                    )
+                    maxOutputToken = 128,
+                    enableResponseFormat = true,
                 )
-            val rawResponseJson = stripThinkMarkers(
-                text = conversationMessage.toString()
-            )
+            ).use { llmConversation ->
 
-            Log.d("LocallyLiteRTApi", "原始模型输出: $rawResponseJson")
-
-            val assistantDto = Json
-                .decodeFromString<AssistantDto>(
-                    string = rawResponseJson
+                Log.d(
+                    "JSON_SCHEMA",
+                    Json.encodeToString(AssistantDto.getShellCommandSchema())
                 )
 
-            when {
-                assistantDto.assistantJudgeStatus == AssistantJudgeStatus.illegal -> {
-                    return Ok(
-                        value = assistantDto.copy(shellCode = null)
-                    )
-                }
-                assistantDto.shellCode.isNullOrBlank() -> {
-                    return Ok(
-                        value = AssistantDto(
-                            assistantJudgeStatus = AssistantJudgeStatus.legal,
-                            shellCode = null,
+                // 操作 5：执行阻塞推理，整个调用期间持有实例锁，避免引擎被并发释放。
+                val conversationMessage = llmConversation
+                    .sendMessage(
+                        message = Message.user(prompt),
+                        maxOutputToken = 128,
+                        thinkingConfig = ThinkingConfig(
+                            enableThinking = false,
+                            thinkingTokenBudget = 0
+                        ),
+                        responseFormat = ResponseFormat.json(
+                            Json.encodeToString(
+                                value = AssistantDto.getShellCommandSchema()
+                            )
                         )
+                    )
+                // 操作 6：清理思考标记，并按当前输出模式整理返回结果。
+                val rawResponseJson = stripThinkMarkers(
+                    text = conversationMessage.toString()
+                )
+
+                Log.d("LocallyLiteRTApi", "原始模型输出: $rawResponseJson")
+
+                val assistantDto = Json
+                    .decodeFromString<AssistantDto>(
+                        string = rawResponseJson
                     )
 
-                }
-                else -> {
-                    return Ok(
-                        assistantDto.copy(
-                            shellCode = assistantDto
-                                .shellCode
-                                .trim()
+                when {
+                    assistantDto.assistantJudgeStatus == AssistantJudgeStatus.illegal -> {
+                        return@withContext Ok(
+                            value = assistantDto.copy(shellCode = null)
                         )
-                    )
+                    }
+                    assistantDto.shellCode.isNullOrBlank() -> {
+                        return@withContext Ok(
+                            value = AssistantDto(
+                                assistantJudgeStatus = AssistantJudgeStatus.legal,
+                                shellCode = null,
+                            )
+                        )
+
+                    }
+                    else -> {
+                        return@withContext Ok(
+                            assistantDto.copy(
+                                shellCode = assistantDto
+                                    .shellCode
+                                    .trim()
+                            )
+                        )
+                    }
                 }
             }
         }
+
     }
 
     @Synchronized
