@@ -333,6 +333,18 @@
     <string name="setting_screen_top_app_bar_back_content_description">Back</string>
 
     <!-- Setting Screen: Sections -->
+    <string name="setting_screen_intelligent_section_title">Intelligent</string>
+    <string name="setting_screen_assistant_provider">Provider</string>
+    <string name="setting_screen_assistant_locally">Local</string>
+    <string name="setting_screen_assistant_api_key_placeholder">Tap to enter an API key</string>
+    <string name="setting_screen_openai_api_key_placeholder" translatable="false">sk-x8Q2nP5vC7yM</string>
+    <string name="setting_screen_deepseek_api_key_placeholder" translatable="false">Ak-x8Q2nP5vC7yM</string>
+    <string name="setting_screen_assistant_api_key_show">Show API key</string>
+    <string name="setting_screen_assistant_api_key_submit_button">Submit</string>
+    <string name="setting_screen_assistant_custom">Custom</string>
+    <string name="setting_screen_assistant_endpoint_placeholder">Inference endpoint</string>
+    <string name="setting_screen_assistant_model_placeholder">Model name</string>
+
     <string name="setting_screen_section_general_title">General</string>
     <string name="setting_screen_section_source_title">Source</string>
     <string name="setting_screen_section_permission_title">Permission</string>
