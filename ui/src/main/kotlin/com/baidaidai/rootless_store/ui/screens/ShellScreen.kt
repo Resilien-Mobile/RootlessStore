@@ -35,6 +35,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,11 +52,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -91,13 +96,25 @@ import com.baidaidai.rootless_store.ui.theme.SuccessColorSet
 import com.baidaidai.rootless_store.ui.theme.getListItemColors
 import kotlinx.coroutines.launch
 
+/**
+ * 展示 Shell 命令输入和执行输出，使用 TextFieldState 保存命令及光标编辑状态。
+ * 用户输入、清空和 AI 回填共用同一份状态，解析中的提示仅改变输入框展示内容。
+ * 默认支持多行输入，高度随内容从 1 行增长至 6 行，超过 6 行后在输入框内滚动。
+ *
+ * @param contentPaddingValues 外层 Scaffold 提供的页面边距。
+ * @param shellScreenViewModel Shell 执行及辅助命令生成的页面模型。
+ * @param lazyColumnState 命令输出列表的滚动状态。
+ * @lastModified 2026-12-23
+ */
 @Composable
 fun ShellScreen(
     contentPaddingValues: PaddingValues,
     shellScreenViewModel: RootlessStoreShellScreenViewModel,
     lazyColumnState: LazyListState
 ){
-    var commandContent by remember { mutableStateOf("") }
+    // 操作 1：使用新版输入框状态保存命令，执行和 AI 请求读取同一份文本。
+    val commandState = rememberTextFieldState()
+    val commandContent = commandState.text.toString()
     var shellEnvironment by remember { mutableStateOf(ShellEnvironment.AppShell) }
     var isEnvironmentMenuExpanded by remember { mutableStateOf(false) }
     var shellError by remember { mutableStateOf<AssistantError?>(null) }
@@ -118,8 +135,9 @@ fun ShellScreen(
         }
     }
     LaunchedEffect(Unit) {
+        // 操作 2：将 AI 生成的命令写回编辑状态，并把光标放到命令末尾。
         shellScreenViewModel.resolvedMaskedCommand.collect { resolvedCommand ->
-            commandContent = resolvedCommand
+            commandState.setTextAndPlaceCursorAtEnd(resolvedCommand)
         }
     }
     LaunchedEffect(Unit) {
@@ -415,6 +433,7 @@ fun ShellScreen(
             }
         }
 
+        // 操作 3：根据当前编辑文本和执行环境组装命令，供运行按钮和 AI 请求使用。
         val shellCommand = remember(key1 = commandContent, key2 = shellEnvironment) {
             ShellCommand(shellEnvironment, commandContent = commandContent)
         }
@@ -424,7 +443,14 @@ fun ShellScreen(
                 .wrapContentSize()
         ) {
             Column{
-                OutlinedTextField(
+                // 操作 4：使用新版填充式 TextField，保留环境符号、清空入口和标签。
+                val resolvingPlaceholder = stringResource(
+                    R.string.shell_screen_assistant_command_resolving_placeholder
+                )
+                TextField(
+                    state = commandState,
+                    shape = TextFieldDefaults.roundedShape,
+                    colors = TextFieldDefaults.tonalColors(),
                     leadingIcon = {
                         Text(shellEnvironmentSymbol)
                     },
@@ -432,7 +458,7 @@ fun ShellScreen(
                         IconButton(
                             enabled = shellScreenUiState.isTextFieldEnabled,
                             onClick = {
-                                commandContent = ""
+                                commandState.setTextAndPlaceCursorAtEnd("")
                             }
                         ) {
                             Icon(
@@ -441,26 +467,29 @@ fun ShellScreen(
                             )
                         }
                     },
-                    value = if (shellScreenUiState.isTextFieldEnabled) {
-                        commandContent
+                    // 操作 5：解析期间只替换显示文本，保留实际命令供回填或恢复编辑。
+                    outputTransformation = if (shellScreenUiState.isTextFieldEnabled) {
+                        null
                     } else {
-                        stringResource(R.string.shell_screen_assistant_command_resolving_placeholder)
-                    },
-                    onValueChange = {
-                        commandContent = it
+                        OutputTransformation {
+                            replace(0, length, resolvingPlaceholder)
+                        }
                     },
                     enabled = shellScreenUiState.isTextFieldEnabled,
-                    maxLines = 1,
+                    // 操作 6：随内容自动增高至六行，超过后在输入框内滚动，不截断命令。
+                    lineLimits = TextFieldLineLimits.MultiLine(
+                        minHeightInLines = 1,
+                        maxHeightInLines = 6
+                    ),
                     label = {
                         Text(stringResource(R.string.shell_screen_command_input_label))
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                 )
-                Spacer(
-                    modifier = Modifier
-                        .height(20.dp)
-                )
+
+                VerticalSpacer(20.dp)
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
