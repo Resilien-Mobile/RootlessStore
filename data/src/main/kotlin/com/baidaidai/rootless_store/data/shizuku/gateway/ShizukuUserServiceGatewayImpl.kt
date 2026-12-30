@@ -38,7 +38,10 @@ class ShizukuUserServiceGatewayImpl @Inject constructor() {
         )
             .processNameSuffix("shell")
             .tag("shell_service")
-            .version(6)
+            // 常驻 Shell 在提交命令时传入逐行回调，重新绑定时替换旧版服务。
+            .version(
+                16
+            )
             .daemon(true)
 
         Shizuku.bindUserService(args, connection)

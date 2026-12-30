@@ -1,7 +1,6 @@
 package com.baidaidai.rootless_store.ui.screens
 
 import android.content.Intent
-import android.graphics.Color
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -79,7 +78,6 @@ import com.baidaidai.rootless_store.ui.AssistantSetupActivity
 import com.baidaidai.rootless_store.domain.assistant.error.AssistantError
 import com.baidaidai.rootless_store.domain.assistant.model.AssistantEngineStatus
 import com.baidaidai.rootless_store.domain.execution.model.ExecutionResultTag
-import com.baidaidai.rootless_store.domain.shell.model.ShellCommand
 import com.baidaidai.rootless_store.domain.shell.model.ShellEnvironment
 import com.baidaidai.rootless_store.ui.components.common.ExpressiveDialog
 import com.baidaidai.rootless_store.ui.model.RootlessStoreShellScreenViewModel
@@ -100,11 +98,12 @@ import kotlinx.coroutines.launch
  * 展示 Shell 命令输入和执行输出，使用 TextFieldState 保存命令及光标编辑状态。
  * 用户输入、清空和 AI 回填共用同一份状态，解析中的提示仅改变输入框展示内容。
  * 默认支持多行输入，高度随内容从 1 行增长至 6 行，超过 6 行后在输入框内滚动。
+ * 点击运行时分别提交原始命令和当前执行环境，长按时仅将原始文本交给助手。
  *
  * @param contentPaddingValues 外层 Scaffold 提供的页面边距。
  * @param shellScreenViewModel Shell 执行及辅助命令生成的页面模型。
  * @param lazyColumnState 命令输出列表的滚动状态。
- * @lastModified 2026-12-23
+ * @lastModified 2026-12-28
  */
 @Composable
 fun ShellScreen(
@@ -114,8 +113,6 @@ fun ShellScreen(
 ){
     // 操作 1：使用新版输入框状态保存命令，执行和 AI 请求读取同一份文本。
     val commandState = rememberTextFieldState()
-    val commandContent = commandState.text.toString()
-    var shellEnvironment by remember { mutableStateOf(ShellEnvironment.AppShell) }
     var isEnvironmentMenuExpanded by remember { mutableStateOf(false) }
     var shellError by remember { mutableStateOf<AssistantError?>(null) }
     var isAssistantSetupChecking by remember { mutableStateOf(false) }
@@ -127,11 +124,18 @@ fun ShellScreen(
     val isAdbShellAvailable by shellScreenViewModel.isAdbShellAvailable.collectAsState()
     val shellContextPreferences by shellScreenViewModel.shellContextPreferences.collectAsState()
     val shellScreenUiState by shellScreenViewModel.shellScreenUiState.collectAsState()
+    val shellEnvironment = shellScreenUiState.shellEnvironment
     val assistantEngineStatus by shellScreenViewModel.assistantEngineStatus.collectAsState()
 
-    LaunchedEffect(shellOutputs.size) {
+    // 达到历史记录上限后，新行仍需触发滚动。
+    LaunchedEffect(
+        shellEnvironment,
+        shellOutputs
+    ) {
         if (shellOutputs.isNotEmpty()) {
-            lazyColumnState.scrollToItem(shellOutputs.lastIndex)
+            lazyColumnState.scrollToItem(
+                index = shellOutputs.lastIndex
+            )
         }
     }
     LaunchedEffect(Unit) {
@@ -399,6 +403,7 @@ fun ShellScreen(
         )
     }
 
+    // 操作 3：根据所选环境显示提示符，提交时只发送输入框里的原始文本。
     val shellEnvironmentSymbol = remember(shellEnvironment){
         when(shellEnvironment){
             ShellEnvironment.AppShell, ShellEnvironment.AdbShell -> "~"
@@ -431,11 +436,6 @@ fun ShellScreen(
             }else{
                 collapsedTrailingButtonShape
             }
-        }
-
-        // 操作 3：根据当前编辑文本和执行环境组装命令，供运行按钮和 AI 请求使用。
-        val shellCommand = remember(key1 = commandContent, key2 = shellEnvironment) {
-            ShellCommand(shellEnvironment, commandContent = commandContent)
         }
 
         Box(
@@ -541,13 +541,16 @@ fun ShellScreen(
                                         .combinedClickable(
                                             role = Role.Button,
                                             onClick = {
-                                                // 普通点击
-                                                shellScreenViewModel.executeCommand(shellCommand)
+                                                // 操作 7：点击时读取输入框，命令文本和执行环境分别传递。
+                                                shellScreenViewModel.executeCommand(
+                                                    shellCommand = commandState.text.toString(),
+                                                    shellEnvironment = shellEnvironment
+                                                )
                                             },
                                             onLongClick = {
                                                 if (!isAssistantSetupChecking && shellScreenUiState.isTextFieldEnabled) {
                                                     isAssistantSetupChecking = true
-                                                    val prompt = shellCommand.commandContent
+                                                    val prompt = commandState.text.toString()
                                                     coroutineScope.launch {
                                                         runCatching {
                                                             val isSetupCompleted = shellScreenViewModel.getAssistantSetupCompleted()
@@ -614,7 +617,10 @@ fun ShellScreen(
 
                                             DropdownMenuItem(
                                                 selected = shellEnvironment == ShellEnvironment.AppShell,
-                                                shapes = MenuDefaults.itemShape(1,4),
+                                                shapes = MenuDefaults.itemShape(
+                                                    index = 0,
+                                                    count = 3
+                                                ),
                                                 leadingIcon = {
                                                     Icon(
                                                         painterResource(R.drawable.material_symbols_applications),
@@ -625,14 +631,20 @@ fun ShellScreen(
                                                     Text(stringResource(R.string.execution_context_app_shell_label))
                                                 },
                                                 onClick = {
-                                                    shellEnvironment = ShellEnvironment.AppShell
+                                                    shellScreenViewModel.selectShellEnvironment(
+                                                        shellEnvironment = ShellEnvironment.AppShell
+                                                    )
+                                                    isEnvironmentMenuExpanded = false
                                                 },
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
                                             DropdownMenuItem(
                                                 enabled = isAdbShellAvailable,
                                                 selected = shellEnvironment == ShellEnvironment.AdbShell,
-                                                shapes = MenuDefaults.itemShape(2,4),
+                                                shapes = MenuDefaults.itemShape(
+                                                    index = 1,
+                                                    count = 3
+                                                ),
                                                 leadingIcon = {
                                                     Icon(
                                                         painterResource(R.drawable.material_symbols_adb),
@@ -643,14 +655,20 @@ fun ShellScreen(
                                                     Text(stringResource(R.string.execution_context_adb_shell_label))
                                                 },
                                                 onClick = {
-                                                    shellEnvironment = ShellEnvironment.AdbShell
+                                                    shellScreenViewModel.selectShellEnvironment(
+                                                        shellEnvironment = ShellEnvironment.AdbShell
+                                                    )
+                                                    isEnvironmentMenuExpanded = false
                                                 }
                                             )
                                             Spacer(modifier = Modifier.height(2.dp))
                                             DropdownMenuItem(
                                                 enabled = isRootShellAvailable,
                                                 selected = shellEnvironment == ShellEnvironment.RootShell,
-                                                shapes = MenuDefaults.itemShape(3,4),
+                                                shapes = MenuDefaults.itemShape(
+                                                    index = 2,
+                                                    count = 3
+                                                ),
                                                 leadingIcon = {
                                                     Icon(
                                                         painterResource(R.drawable.material_symbols_cyclone),
@@ -661,7 +679,10 @@ fun ShellScreen(
                                                     Text(stringResource(R.string.execution_context_root_shell_label))
                                                 },
                                                 onClick = {
-                                                    shellEnvironment = ShellEnvironment.RootShell
+                                                    shellScreenViewModel.selectShellEnvironment(
+                                                        shellEnvironment = ShellEnvironment.RootShell
+                                                    )
+                                                    isEnvironmentMenuExpanded = false
                                                 }
                                             )
                                         }
@@ -692,20 +713,14 @@ fun ShellScreen(
                 items(
                     items = shellOutputs
                 ){ shellResult ->
-                    if(shellResult.command != null){
-                        Text(shellResult.command.toString())
-                    }
-
-                    if (shellResult.resultTag == ExecutionResultTag.Error){
-                        Text(
-                            shellResult.output,
-                            color = Color(Color.RED)
-                        )
-                    }else{
-                        Text(
-                            shellResult.output,
-                        )
-                    }
+                    Text(
+                        text = shellResult.command ?: shellResult.output,
+                        color = if (shellResult.resultTag == ExecutionResultTag.Error) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
+                    )
                 }
 
             }

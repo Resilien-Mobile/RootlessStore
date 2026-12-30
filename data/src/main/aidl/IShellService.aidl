@@ -1,6 +1,7 @@
 import java.util.List;
 
 interface IShellService {
+
     void exec(
         String pluginDirectory,
         String pluginEntryPoint,
@@ -25,4 +26,7 @@ interface IShellService {
         String pluginPackageName,
         String shellPluginExportZipPath
     );
+
+    IPersistentShellSession openPersistentSession();
+
 }
