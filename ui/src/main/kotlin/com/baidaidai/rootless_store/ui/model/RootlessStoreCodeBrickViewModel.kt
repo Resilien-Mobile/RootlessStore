@@ -5,8 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.baidaidai.rootless_store.application.codebrick.AddCodeBrickUseCase
 import com.baidaidai.rootless_store.application.codebrick.AddCodeBrickFromClipboardUseCase
-import com.baidaidai.rootless_store.application.codebrick.InstallDaemonPluginFromCodeBrickUseCase
-import com.baidaidai.rootless_store.application.codebrick.InstallPluginFromCodeBrickUseCase
+import com.baidaidai.rootless_store.application.plugin.InstallPluginUseCase
 import com.baidaidai.rootless_store.application.codebrick.DeleteCodeBrickUseCase
 import com.baidaidai.rootless_store.application.codebrick.ExecuteCodeBrickUseCase
 import com.baidaidai.rootless_store.application.codebrick.ObserveCodeBricksUseCase
@@ -45,8 +44,7 @@ class RootlessStoreCodeBrickViewModel @Inject constructor(
     private val deleteCodeBrickUseCase: DeleteCodeBrickUseCase,
     private val updateCodeBrickUseCase: UpdateCodeBrickUseCase,
     private val addCodeBrickFromClipboardUseCase: AddCodeBrickFromClipboardUseCase,
-    private val installPluginFromCodeBrickUseCase: InstallPluginFromCodeBrickUseCase,
-    private val installDaemonPluginFromCodeBrickUseCase: InstallDaemonPluginFromCodeBrickUseCase,
+    private val installPluginUseCase: InstallPluginUseCase,
     private val postCodeBrickTokenUseCase: PostCodeBrickTokenUseCase
 ): ViewModel() {
 
@@ -108,19 +106,33 @@ class RootlessStoreCodeBrickViewModel @Inject constructor(
         }
     }
 
+    /**
+     * 按所选运行模式提交代码砖，并通过页面现有的错误提示展示安装失败。
+     *
+     * @param codeBrickConfig 要转换为插件的代码砖配置。
+     * @param pluginRunModel 用户选中的插件运行模式。
+     * @lastModified 2026-12-24
+     */
     fun installPluginFromCodeBrick(
         codeBrickConfig: CodeBrickConfig,
         pluginRunModel: PluginRunModel = PluginRunModel.OneTime
     ){
         viewModelScope.launch {
-            when (pluginRunModel) {
-                PluginRunModel.OneTime -> {
-                    installPluginFromCodeBrickUseCase(codeBrickConfig)
-                }
+            // 操作 1：根据用户选择提交单次运行插件或常驻插件。
+            val installationResult = installPluginUseCase(
+                codeBrickConfig = codeBrickConfig,
+                runModel = pluginRunModel
+            )
 
-                PluginRunModel.Daemon -> {
-                    installDaemonPluginFromCodeBrickUseCase(codeBrickConfig)
-                }
+            // 操作 2：把安装错误交给代码砖页面的现有错误弹窗。
+            installationResult.onErr { pluginError ->
+                _codeBrickError.emit(
+                    value = CodeBrickError(
+                        errorMessage = pluginError.errorMessage,
+                        errorCause = pluginError.errorCause.orEmpty(),
+                        errorCompanion = pluginError.errorCompanion
+                    )
+                )
             }
         }
     }

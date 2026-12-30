@@ -9,9 +9,10 @@ import com.baidaidai.rootless_store.application.market.FetchMarketManifestsUseCa
 import com.baidaidai.rootless_store.domain.plugin.manifest.PluginManifest
 import com.baidaidai.rootless_store.domain.environment.manifest.EnvironmentManifest
 import com.baidaidai.rootless_store.application.environment.InstallEnvironmentFromMarketUseCase
-import com.baidaidai.rootless_store.application.plugin.InstallPluginFromMarketUseCase
+import com.baidaidai.rootless_store.application.plugin.InstallPluginUseCase
 import com.baidaidai.rootless_store.domain.market.model.MarketManifest
 import com.baidaidai.rootless_store.domain.source.model.PluginSource
+import com.github.michaelbull.result.onErr
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -27,7 +28,7 @@ import javax.inject.Inject
 @HiltViewModel
 class RootlessStoreMarketScreenViewModel @Inject constructor(
     private val fetchMarketManifestsUseCase: FetchMarketManifestsUseCase,
-    private val installPluginFromMarketUseCase: InstallPluginFromMarketUseCase,
+    private val installPluginUseCase: InstallPluginUseCase,
     private val installEnvironmentFromMarketUseCase: InstallEnvironmentFromMarketUseCase
 ): ViewModel() {
 
@@ -80,17 +81,41 @@ class RootlessStoreMarketScreenViewModel @Inject constructor(
 
     }
 
-    fun installMarketManifest(marketManifest: MarketManifest){
+    /**
+     * 提交用户从插件市场选中的安装项，并通过市场错误提示展示插件安装失败。
+     *
+     * @param marketManifest 选中的插件或环境清单。
+     * @lastModified 2026-12-24
+     */
+    fun installMarketManifest(
+        marketManifest: MarketManifest
+    ){
         viewModelScope.launch {
+            // 操作 1：根据市场清单类型选择插件安装或环境安装用例。
             when(marketManifest){
                 is PluginManifest -> {
                     marketManifest.pluginUrl?.let { pluginUrl ->
-                        installPluginFromMarketUseCase(pluginUrl, marketManifest)
+                        installPluginUseCase(
+                            pluginUrl = pluginUrl,
+                            pluginManifest = marketManifest
+                        ).onErr { pluginError ->
+                            // 操作 2：将插件安装错误交给市场页面现有的提示流程。
+                            _marketError.emit(
+                                value = MarketError(
+                                    errorMessage = pluginError.errorMessage,
+                                    errorCause = pluginError.errorCause.orEmpty(),
+                                    errorCompanion = pluginError.errorCompanion
+                                )
+                            )
+                        }
                     }
                 }
                 is EnvironmentManifest -> {
                     marketManifest.environmentUrl?.let { environmentUrl ->
-                        installEnvironmentFromMarketUseCase(environmentUrl, marketManifest)
+                        installEnvironmentFromMarketUseCase(
+                            environmentUrl = environmentUrl,
+                            environmentManifest = marketManifest
+                        )
                     }
                 }
                 else -> Unit

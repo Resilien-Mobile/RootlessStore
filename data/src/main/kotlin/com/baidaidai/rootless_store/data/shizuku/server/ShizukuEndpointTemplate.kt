@@ -109,11 +109,21 @@ internal class ShizukuEndpointTemplate : IShellService.Stub() {
             }
     }
 
+    /**
+     * 解包暂存的 Shell 插件并设置入口权限。发生异常时记录错误并返回失败。
+     *
+     * @param shellPluginStagingFilePath 暂存归档的路径。
+     * @param pluginPackageName Shell 插件目录名。
+     * @param entryPoint 插件入口脚本的相对路径。
+     * @return 文件安装和入口赋权是否成功。
+     * @lastModified 2026-12-25
+     */
     override fun installShellPlugin(
         shellPluginStagingFilePath: String,
         pluginPackageName: String,
         entryPoint: String
     ): Boolean {
+
         // Validate shell plugin install arguments
         if (shellPluginStagingFilePath.isBlank()) {
             return false
@@ -142,7 +152,7 @@ internal class ShizukuEndpointTemplate : IShellService.Stub() {
         val shellPluginRootDirectory = File(shellPrivateRootDirectory, "RootlessStore/Plugin")
         val shellPluginPackageDirectory = File(shellPluginRootDirectory, pluginPackageName)
 
-        return try {
+        return runCatching {
             // Create shell plugin package directory
             shellPluginPackageDirectory.mkdirs()
 
@@ -162,11 +172,15 @@ internal class ShizukuEndpointTemplate : IShellService.Stub() {
 
             shellPluginEntryPointFile.setReadable(true, true)
             shellPluginEntryPointFile.setExecutable(true, true)
-        } catch (throwable: Throwable) {
-            Log.e("ShizukuEndpointTemplate", "installShellPlugin failed", throwable)
-            shellPluginPackageDirectory.deleteRecursively()
+        }.getOrElse { failure ->
+            Log.e(
+                "ShizukuEndpointTemplate",
+                "installShellPlugin failed",
+                failure
+            )
             false
         }
+
     }
 
     override fun uninstallShellPlugin(

@@ -18,6 +18,13 @@ android {
 
 dependencies {
 
+    api(
+        project(
+            ":domain"
+        )
+    )
+    api("com.michael-bull.kotlin-result:kotlin-result:2.3.1")
+
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.ui)
 
