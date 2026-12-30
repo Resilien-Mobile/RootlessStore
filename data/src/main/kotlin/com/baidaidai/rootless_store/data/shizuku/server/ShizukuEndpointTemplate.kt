@@ -1,5 +1,6 @@
 package com.baidaidai.rootless_store.data.shizuku.server
 
+import IPersistentShellSession
 import IShellCallback
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -107,6 +108,19 @@ internal class ShizukuEndpointTemplate : IShellService.Stub() {
                     callback.onError(it)
                 }
             }
+    }
+
+    /**
+     * 为 Shell 页面创建常驻会话，首次提交命令时再绑定应用端回调并启动 sh。
+     *
+     * @return 用于提交命令和终止进程的远端句柄。
+     * @lastModified 2026-12-28
+     */
+    override fun openPersistentSession(
+    ): IPersistentShellSession {
+
+        return ShizukuShellSession()
+
     }
 
     /**
