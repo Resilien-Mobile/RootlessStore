@@ -1,4 +1,7 @@
 <resources>
+    <!-- Persistent Shell -->
+    <string name="shell_session_exited">Shell exited with code %1$d.</string>
+
     <string name="notification_channel_id">Rootless Store Status Monitoring</string>
 
     <!-- Assistant API: Response Errors -->

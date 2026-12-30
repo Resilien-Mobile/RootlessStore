@@ -1,4 +1,7 @@
 <resources>
+    <!-- Persistent Shell -->
+    <string name="shell_session_exited">Shell 已退出，退出码为 %1$d。</string>
+
     <!-- Assistant API: Response Errors -->
     <string name="assistant_api_prompt_required_title">需要输入内容</string>
     <string name="assistant_api_prompt_required_description">请先输入内容，再请求助手回复</string>
