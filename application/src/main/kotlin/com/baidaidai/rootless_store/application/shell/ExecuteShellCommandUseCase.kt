@@ -1,21 +1,33 @@
 package com.baidaidai.rootless_store.application.shell
 
-
-import com.baidaidai.rootless_store.domain.shell.gateway.ExecuteShellGateway
-import com.baidaidai.rootless_store.domain.shell.model.ShellCommand
+import com.baidaidai.rootless_store.domain.shell.gateway.PersistentShellGateway
 import com.baidaidai.rootless_store.domain.shell.model.ShellEnvironment
-import com.baidaidai.rootless_store.domain.shell.model.ShellResult
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
+/**
+ * 向当前执行环境提交一次输入。进程输出和写入错误由 [ObserveShellOutputUseCase] 统一提供。
+ *
+ * @lastModified 2026-12-28
+ */
 class ExecuteShellCommandUseCase @Inject constructor(
-    private val executeShellGateway: ExecuteShellGateway,
+    private val persistentShellGateway: PersistentShellGateway
 ) {
-    operator fun invoke(shellCommand: ShellCommand): Flow<ShellResult> {
-        return when(shellCommand.shellEnvironment){
-            ShellEnvironment.AppShell -> executeShellGateway.executeCommandByAppShell(shellCommand.commandContent)
-            ShellEnvironment.AdbShell -> executeShellGateway.executeCommandByAdbShell(shellCommand.commandContent)
-            ShellEnvironment.RootShell -> executeShellGateway.executeCommandByRootShell(shellCommand.commandContent)
-        }
+
+    /**
+     * @param shellCommand 用户提交的原始命令，允许包含多行。
+     * @param shellEnvironment 提交时选择的执行身份。
+     * @lastModified 2026-12-28
+     */
+    suspend operator fun invoke(
+        shellCommand: String,
+        shellEnvironment: ShellEnvironment
+    ) {
+
+        persistentShellGateway.executeCommand(
+            shellCommand = shellCommand,
+            shellEnvironment = shellEnvironment
+        )
+
     }
+
 }
